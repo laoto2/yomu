@@ -15,14 +15,19 @@ path = "src/main.rs"
 
 [dependencies]
 slint = { version = "1.19", features = ["backend-android-activity-06"] }
+yomu-core = { path = "../core" }
 
 [build-dependencies]
 slint-build = "1.19"
 
 [package.metadata.android]
 package = "app.yomu.reader"
+apk_name = "yomu"
 min_sdk_version = 24
 target_sdk_version = 36
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
 
 [[package.metadata.android.application.activity]]
 name = "android.app.NativeActivity"

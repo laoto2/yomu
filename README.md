@@ -6,8 +6,8 @@ reader. No JVM, no WebView, no extension APK runtime.
 
 > Status: `v0.1` scaffold. The engine parses nhentai.xxx listings, details,
 > page JSON and "More Like This"; the CLI is gated by `rust-anything`; the
-> Slint shell has Browse → Detail → Reader → Related navigation. Real data
-> wiring and Android packaging are the next slices.
+> Slint shell is wired to the fixture data and runs as a debug APK on MuMu
+> (Android 12, x86_64). Network loading, page images and library are next.
 
 ## Why
 
@@ -82,8 +82,12 @@ Slint targets Android through `cargo-apk2` and NDK r30+:
 ```sh
 rustup target add aarch64-linux-android x86_64-linux-android
 cargo install cargo-apk2
-cargo apk2 build --target x86_64-linux-android --lib --release
+./scripts/build-android.ps1
 ```
+
+The script finds the SDK/NDK, clears a dead local proxy for Skia's binary
+fetch, and writes `target/debug/apk/yomu.apk`. Install it on a running MuMu
+instance with `adb install -r`, or use the MuMu MCP tools.
 
 The manifest metadata lives in `crates/app/Cargo.toml`.
 

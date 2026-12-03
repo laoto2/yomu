@@ -123,11 +123,14 @@ Kotlin; they cannot run in-process without a JVM.
 
 ### P1 — real data in the UI
 
-- Wire `yomu-core` to the Slint browse list with async cover loading.
-- Detail screen from a real gallery; tags; page count.
-- Reader with real page images, windowed decode, progress.
-- Related row on detail and at the end of the reader.
-- Deliverable: desktop APK-quality demo + Android debug APK.
+- [x] Android debug APK builds with `cargo-apk2` + NDK r30 and runs on MuMu
+      (x86_64, Android 12).
+- [x] Slint browse, detail and related screens wired to `yomu-core` fixtures.
+- [x] Detail meta from the real parser: artist, tag count, 65 pages.
+- [ ] Network popular/search and cover loading.
+- [ ] Reader with real page images, windowed decode, progress.
+- [ ] Related strip at the end of the reader with real data.
+- Deliverable: signed debug APK + desktop demo.
 
 ### P2 — reader polish
 

@@ -1,58 +1,84 @@
-//! Slint shell. The engine is wired in a later slice; this build proves the
-//! navigation and the reader/related layout on desktop and Android.
+//! Slint shell wired to the real engine fixtures.
+//!
+//! The browse, detail and related data come from the nhentai.xxx parser, not
+//! hand-written cards. Network loading and page images are the next slice.
 
 use std::rc::Rc;
 
 use slint::{Color, ModelRc, VecModel};
+use yomu_core::nhentai::{parse_details, parse_list, parse_pages, parse_related};
+use yomu_core::Manga;
 
 slint::include_modules!();
 
-fn card(title: &str, subtitle: &str, rgb: (u8, u8, u8)) -> Card {
+const HOME_FIXTURE: &str = include_str!("../../core/tests/fixtures/home.html");
+const GALLERY_FIXTURE: &str = include_str!("../../core/tests/fixtures/gallery.html");
+
+fn tint_for(seed: &str) -> Color {
+    const PALETTE: [(u8, u8, u8); 6] = [
+        (88, 44, 62),
+        (38, 74, 92),
+        (54, 52, 110),
+        (92, 62, 38),
+        (44, 44, 52),
+        (30, 88, 74),
+    ];
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for byte in seed.as_bytes() {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    let (r, g, b) = PALETTE[(hash as usize) % PALETTE.len()];
+    Color::from_rgb_u8(r, g, b)
+}
+
+fn card(manga: &Manga) -> Card {
+    let subtitle = match manga.author.as_deref() {
+        Some(author) => format!("#{} · {}", manga.id, author),
+        None => format!("#{} · nhentai.xxx", manga.id),
+    };
     Card {
-        title: title.into(),
+        title: manga.title.clone().into(),
         subtitle: subtitle.into(),
-        tint: Color::from_rgb_u8(rgb.0, rgb.1, rgb.2),
+        tint: tint_for(&manga.id),
     }
 }
 
 pub fn build() -> MainWindow {
     let ui = MainWindow::new().expect("create window");
 
-    let browse = vec![
-        card(
-            "My Sex Life in the Capital",
-            "Hakutamayu · 65 pages",
-            (88, 44, 62),
-        ),
-        card(
-            "The Quiet Afternoon",
-            "Studio Kaze · 24 pages",
-            (38, 74, 92),
-        ),
-        card("Blue Hour", "Aoi · 34 pages", (54, 52, 110)),
-        card("Sunday Routine", "Mochi · 18 pages", (92, 62, 38)),
-        card("Night Shift", "Kuro · 42 pages", (44, 44, 52)),
-        card("Summer Static", "Nami · 29 pages", (30, 88, 74)),
-    ];
-    let related = vec![
-        card("Double Boss Arc", "same tags", (88, 44, 62)),
-        card("Seieki Kensa", "same artist", (54, 52, 110)),
-        card("Ore no Joukyou", "same group", (38, 74, 92)),
-        card("Kensa Hen 3", "tag fill", (92, 62, 38)),
-        card("Night Shift", "random", (44, 44, 52)),
-    ];
+    let popular = parse_list(HOME_FIXTURE);
+    let browse: Vec<Card> = popular.iter().take(20).map(card).collect();
 
-    ui.set_browse(ModelRc::from(Rc::new(VecModel::from(browse))));
+    let details = parse_details(GALLERY_FIXTURE).ok();
+    let related: Vec<Card> = parse_related(GALLERY_FIXTURE).iter().map(card).collect();
+
+    let page_count = parse_pages(GALLERY_FIXTURE)
+        .map(|pages| pages.len())
+        .unwrap_or(0);
+    let tags = details.as_ref().map(|m| m.tags.len()).unwrap_or(0);
+    let author = details
+        .as_ref()
+        .and_then(|m| m.author.clone())
+        .unwrap_or_else(|| "unknown".to_string());
+    let meta = format!("{author} · {tags} tags · {page_count} pages · nhentai.xxx");
+
+    ui.set_browse(ModelRc::from(Rc::new(VecModel::from(browse.clone()))));
     ui.set_related(ModelRc::from(Rc::new(VecModel::from(related))));
+    ui.set_page_label(format!("{page_count} pages").into());
 
     let weak = ui.as_weak();
+    let browse = Rc::new(browse);
+    let meta = Rc::new(meta);
     ui.on_picked(move |title| {
         if let Some(ui) = weak.upgrade() {
-            ui.set_selected_title(title);
-            ui.set_selected_subtitle(
-                "Engine slice: nhentai.xxx details, 65 pages, More Like This + tag fill. UI is wired next."
-                    .into(),
-            );
+            let card = browse.iter().find(|card| card.title == title);
+            if let Some(card) = card {
+                ui.set_selected_title(card.title.clone());
+            } else {
+                ui.set_selected_title(title);
+            }
+            ui.set_selected_subtitle((*meta).clone().into());
             ui.set_detail(true);
             ui.set_reader(false);
         }
@@ -78,6 +104,7 @@ pub fn build() -> MainWindow {
 
 #[cfg(target_os = "android")]
 #[no_mangle]
+#[allow(improper_ctypes_definitions)]
 pub extern "C" fn android_main(app: slint::android::AndroidApp) {
     slint::android::init(app).expect("init Slint Android backend");
     build().run().expect("run Yomu");

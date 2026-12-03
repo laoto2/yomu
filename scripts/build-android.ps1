@@ -1,0 +1,35 @@
+# Build the Yomu debug APK for an x86_64 emulator (MuMu, Android Studio AVD).
+# Requires: Rust, cargo-apk2, Android SDK + NDK r30.
+$ErrorActionPreference = "Stop"
+
+$root = Split-Path -Parent $PSScriptRoot
+$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
+if (-not (Test-Path $sdk)) { throw "Android SDK not found at $sdk" }
+
+$ndk = Get-ChildItem "$sdk\ndk" -Directory -ErrorAction SilentlyContinue |
+    Sort-Object Name -Descending |
+    Select-Object -First 1
+if (-not $ndk) { throw "Android NDK not found under $sdk\ndk (r30+ required)" }
+
+$env:ANDROID_HOME = $sdk
+$env:ANDROID_SDK_ROOT = $sdk
+$env:ANDROID_NDK = $ndk.FullName
+$env:ANDROID_NDK_ROOT = $ndk.FullName
+$env:ANDROID_NDK_HOME = $ndk.FullName
+
+# Skia's Android binary fetch uses curl; a dead local proxy makes it fail and
+# fall back to a full Skia build. Let it go direct.
+$env:HTTP_PROXY = ""
+$env:HTTPS_PROXY = ""
+$env:http_proxy = ""
+$env:https_proxy = ""
+$env:NO_PROXY = "*"
+
+Push-Location "$root\crates\app"
+try {
+    cargo apk2 build --target x86_64-linux-android --lib
+} finally {
+    Pop-Location
+}
+
+Write-Host "APK: $root\target\debug\apk\yomu.apk"
