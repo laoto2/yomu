@@ -1,0 +1,220 @@
+import { Button, ScrollView } from "std-widgets.slint";
+
+export struct Card {
+    title: string,
+    subtitle: string,
+    tint: color,
+}
+
+component MangaRow inherits Rectangle {
+    in property <Card> card;
+    callback picked(string);
+
+    height: 96px;
+    border-radius: 12px;
+    background: #191922;
+
+    HorizontalLayout {
+        padding: 8px;
+        spacing: 12px;
+
+        Rectangle {
+            width: 60px;
+            border-radius: 8px;
+            background: card.tint;
+        }
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+
+            Text {
+                text: card.title;
+                color: white;
+                font-size: 15px;
+                wrap: word-wrap;
+            }
+            Text {
+                text: card.subtitle;
+                color: #9a9aab;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    TouchArea {
+        clicked => { root.picked(card.title); }
+    }
+}
+
+export component MainWindow inherits Window {
+    in-out property <[Card]> browse;
+    in-out property <[Card]> related;
+    in-out property <bool> detail;
+    in-out property <bool> reader;
+    in-out property <string> selected-title;
+    in-out property <string> selected-subtitle;
+
+    callback picked(string);
+    callback back();
+    callback read();
+
+    title: "Yomu";
+    width: 420px;
+    height: 860px;
+    background: #0e0e12;
+
+    if !detail && !reader : VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        Text {
+            text: "Yomu";
+            color: white;
+            font-size: 30px;
+            font-weight: 700;
+        }
+        Text {
+            text: "nhentai.xxx · rust engine";
+            color: #8b8b9a;
+            font-size: 12px;
+        }
+
+        ScrollView {
+            VerticalLayout {
+                spacing: 8px;
+                for card in browse : MangaRow {
+                    card: card;
+                    picked(title) => { root.picked(title); }
+                }
+            }
+        }
+    }
+
+    if detail && !reader : VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            Button {
+                text: "←";
+                clicked => { root.back(); }
+            }
+            Text {
+                text: selected-title;
+                color: white;
+                font-size: 18px;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+
+        Rectangle {
+            height: 220px;
+            border-radius: 14px;
+            background: #24243a;
+        }
+
+        Text {
+            text: selected-subtitle;
+            color: #a0a0b0;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+
+        Button {
+            text: "Read";
+            clicked => { root.read(); }
+        }
+
+        Text {
+            text: "Related";
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            for card in related : Rectangle {
+                width: 86px;
+                height: 120px;
+                border-radius: 8px;
+                background: card.tint;
+
+                Text {
+                    text: card.title;
+                    color: white;
+                    font-size: 9px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+    }
+
+    if reader : VerticalLayout {
+        padding: 8px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            Button {
+                text: "←";
+                clicked => { root.reader = false; }
+            }
+            Text {
+                text: selected-title;
+                color: white;
+                font-size: 13px;
+                vertical-alignment: center;
+            }
+        }
+
+        ScrollView {
+            VerticalLayout {
+                spacing: 4px;
+
+                for i in 6 : Rectangle {
+                    height: 420px;
+                    border-radius: 6px;
+                    background: #1c1c28;
+
+                    Text {
+                        text: "page";
+                        color: #6f6f82;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Text {
+                    text: "Related";
+                    color: white;
+                    font-size: 20px;
+                    font-weight: 600;
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    for card in related : Rectangle {
+                        width: 90px;
+                        height: 126px;
+                        border-radius: 8px;
+                        background: card.tint;
+
+                        Text {
+                            text: card.title;
+                            color: white;
+                            font-size: 9px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

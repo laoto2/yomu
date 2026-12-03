@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" class="black hide-age-modal"><script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+				localStorage.setItem('theme', 'black');
+			  </script><head>
+<title>nhentai - Hentai Manga & Doujinshi</title>
+	<!-- META  -->
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+	<meta name="csrf-token" content="255b5b9a8fe47c218f99c4b206019d8af005961d5b33e1ee77dd77eb8d12037b">
+	<meta name="description" content="nhentai is a free hentai manga and doujinshi reader with over 718,794 xxx adult galleries to read and download. Cum visit us for the fastest daily updates." />
+	<link rel="icon" href="/favicon.ico" sizes="any">
+
+	<!-- CSS -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css?family=Noto+Sans:400,600,700" rel="stylesheet">
+	
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" />
+	<link rel="stylesheet" href="https://nhentai.xxx/css/jquery-ui.min.css" />
+	
+	<link rel="stylesheet" type="text/css" href="https://nhentai.xxx/css/style.css?v=5161" />
+	<link rel="stylesheet" type="text/css" href="https://nhentai.xxx/css/responsive_v4.css" />
+	<link rel="stylesheet" type="text/css" href="https://nhentai.xxx/css/rta.2685385789.css" />
+	
+	<!-- JS -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+	<script src='https://www.google.com/recaptcha/enterprise.js' type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+    <script src="https://nhentai.xxx/js/main.js?v=18" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+    <script src="https://nhentai.xxx/js/users_functions_v6.js" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+	
+</head>
+
+<body>
+
+<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+(function () {
+	const now = Date.now();
+	const oneWeek = 7 * 24 * 60 * 60 * 1000;
+	const fiveMinutes = 5 * 60 * 1000;
+	const last = parseInt(localStorage.getItem('adult_modal_shown'), 10);
+	const temp = parseInt(localStorage.getItem('adult_modal_temp'), 10);
+
+	window.__GEO__ = "VN";
+	const allowedGeos = ['US', 'FR', 'IT', 'GB'];
+
+	const shouldShow = (!last || now - last > oneWeek) &&
+					 (!temp || now - temp > fiveMinutes) &&
+					 allowedGeos.includes(window.__GEO__);
+
+	if (shouldShow) {
+		window.__SHOW_AGE_MODAL__ = true;
+		document.documentElement.classList.remove('hide-age-modal');
+	}
+})();
+</script>
+<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+document.addEventListener("DOMContentLoaded", function () {
+	
+  const modalKey = 'adult_modal_shown';
+  const tempKey = 'adult_modal_temp';
+  const modal = document.getElementById("age-limit-modal");
+
+  if (!modal) return;
+
+  if (window.__SHOW_AGE_MODAL__) {
+    modal.classList.add("is-open");
+    document.body.classList.add("modal-open");
+  }
+  
+  window.closeModal = function () {
+    localStorage.setItem(modalKey, Date.now());
+    modal.classList.remove("is-open");
+    document.body.classList.remove("modal-open");
+  };
+  
+  const rtaLink = document.getElementById("rtaLink");
+  if (rtaLink) {
+    rtaLink.addEventListener("click", function () {
+      localStorage.setItem(tempKey, Date.now());
+      modal.classList.remove("is-open");
+      document.body.classList.remove("modal-open");
+    });
+  }
+});
+</script>
+
+<div id="notification"></div>
+
+<div class="hd_dt">
+	<div class="hd_top">
+		<div class="hd_wrap">
+			<div class="hd_top">
+				<div class="logo">
+					<a href="/">
+						<img src="/images/logo.svg" alt="logo" width="46" height="30">
+					</a>
+				</div>
+				<div class="search">
+					<form action="/search/" method="GET">
+						<input class="placeholder" placeholder="" required="" type="text" name="key" placeholder="" value="" />
+						<button><i class="fa fa-search fa-lg"></i></button>
+					</form>
+				</div>
+				<div class="hd_nav">
+					<button class="mbtn grey drop_dt" type="button" id="drop_dt"><i class="fa fa-chevron-down"></i></button>
+					<ul class="hd_left">
+						<li><a href="/random/">Random</a></li>
+						<li><a class="" href="/tags/">Tags</a></li>
+						<li><a class="" href="/artists/">Artists</a></li>
+						<li><a class="" href="/characters/">Characters</a></li>
+						<li><a class="" href="/parodies/">Parodies</a></li>
+						<li><a class="" href="/groups/">Groups</a></li>
+					</ul>
+					<ul class="hd_right">
+						<li><a class="grey" href="/login/"><i class="fa fa-sign-in-alt"></i> Sign in</a></li>
+			<li><a class="colored" href="/register/"><i class="fa fa-edit"></i> Register</a></li>					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="hd_mb">
+	<div class="hm_top">
+		<div class="hm_wrap">
+			<div class="hm_top">
+				<div class="logo">
+					<a href="/">
+						<img src="/images/logo.svg" alt="logo" width="46" height="30">
+					</a>
+				</div>
+				<div class="search">
+					<form action="/search/" method="GET">
+						<input class="placeholder" placeholder="" required="" type="text" name="key" placeholder="" value="" />
+						<button><i class="fa fa-search fa-lg"></i></button>
+					</form>
+				</div>
+				<div class="hm_nav">
+					<button type="button" class="mbtn grey" id="drop_mb"><span class="line"></span><span class="line"></span><span class="line"></span></button>
+					<div class="header_nav_mob">
+						<ul class="mb_drop">
+							<li><a href="/random/">Random</a></li>
+							<li><a class="" href="/tags/">Tags</a></li>
+							<li><a class="" href="/artists/">Artists</a></li>
+							<li><a class="" href="/characters/">Characters</a></li>
+							<li><a class="" href="/parodies/">Parodies</a></li>
+							<li><a class="" href="/groups/">Groups</a></li>
+							<li><a class="grey" href="/login/"><i class="fa fa-sign-in-alt"></i> Sign in</a></li>
+			<li><a class="colored" href="/register/"><i class="fa fa-edit"></i> Register</a></li>						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+<div class="dat" style="margin:20px 0 20px 0;display:flex;justify-content:center;">
+	<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+	<!--//<![CDATA[
+		document.write ("<scr"+"ipt type='text/javascript' src='https://go.hentaigold.net/id/123/'><\/scr"+"ipt>");
+	//]]>-->
+	</script>
+</div>
+
+
+<div class="main_cnt">
+	<div class="main_wrap">
+		
+		
+		<div class="content_box">
+		<h2><i class="fa fa-fire icon"></i> Popular Now</h2>
+		<div class="galleries_box"><div class="gallery_item" data-tags="6 13 21 27 32 52 65 87 90 148 195 197 220 454 694"data-groups="97310"data-languages="1"data-categories="1">
+					<a href="/g/718181/" title="My Sex Life in the Capital — Double Boss Arc">
+						<div class="inner_gallery">
+							
+						</div>
+						<img alt="" width="250" height="353" class="lazy preloader" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/l59ipewx4t/thumb.jpg">
+						<div class="caption">[Hakutamayu] My Sex Life in the Capital — Double Boss Arc [English]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="6 13 20 21 28 40 50 90 99 104 110 132 147 179 195 239 416"data-groups="97612"data-languages="1"data-categories="1">
+					<a href="/g/718174/" title="Thanks To My Son, I've Come To Love Sex Ch. 1-3">
+						<div class="inner_gallery">
+							
+						</div>
+						<img alt="" width="250" height="353" class="lazy preloader" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/lnizj78u1d/thumb.jpg">
+						<div class="caption">[Senaka] Thanks To My Son, I&#039;ve Come To Love Sex Ch. 1-3 [English]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="3 40 52 59 121 161 182 726"data-artists="9606"data-languages="1"data-categories="1">
+					<a href="/g/713645/" title="Bokutachi Motto Ijiritai">
+						<div class="inner_gallery">
+							
+						</div>
+						<img alt="" width="250" height="353" class="lazy preloader" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/euany0ol2h/thumb.jpg">
+						<div class="caption">[Takahashi Note] Bokutachi Motto Ijiritai [Digital]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="5 6 12 15 17 18 21 44 50 59 137 144 179 194 195 196 222 251"data-artists="2369"data-languages="1"data-categories="1">
+					<a href="/g/718224/" title="Satisfied By a Frail Old Geezer">
+						<div class="inner_gallery">
+							
+						</div>
+						<img alt="" width="250" height="353" class="lazy preloader" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/h4euzxwaj1/thumb.jpg">
+						<div class="caption">[UnBaLanCE] Satisfied By a Frail Old Geezer [Uncensored]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="602"data-artists="459"data-languages="1"data-categories="1">
+					<a href="/g/717636/" title="The Job of a Service Committee Member">
+						<div class="inner_gallery">
+							
+						</div>
+						<img alt="" width="250" height="353" class="lazy preloader" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/bcy8nd4q5t/thumb.jpg">
+						<div class="caption">The Job of a Service Committee Member</div>
+					</a>
+				</div></div></div>
+		<div class="content_box"><h2><i class="fa fa-box-tissue icon"></i> New Uploads</h2><div class="galleries_box"><div class="gallery_item" data-tags="5 18 20 21 59 90 137 170 177 184 197 291"data-artists="24626"data-languages="3"data-categories="1">
+					<a href="/g/718848/" title="GOOD WIFE">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/8wehb0tlmy/thumb.jpg">
+						<div class="caption">[laliberte] GOOD WIFE[古月个人汉化]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="3 7 13 21 22 37 38 57 83 102 188 197 202 222 383 498"data-artists="31537"data-groups="100880"data-languages="2"data-categories="1">
+					<a href="/g/718847/" title="A story about having sex with a naughty girl / Erogaki ♀ to kōbi suru hanashi">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/1247xwdar5/thumb.jpg">
+						<div class="caption">[Bukkaketainaa (Kaketainaa)]A story about having sex with a naughty girl / Erogaki ♀ to kōbi suru hanashi</div>
+					</a>
+				</div><div class="gallery_item" data-tags="5 6 13 21 22 31 43 187 354"data-groups="101921"data-languages="2"data-categories="1">
+					<a href="/g/718846/" title="ドM長乳ギャルが一方的にご奉仕してきた話">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/360w2onuhq/thumb.jpg">
+						<div class="caption">[いち夏と海] ドM長乳ギャルが一方的にご奉仕してきた話</div>
+					</a>
+				</div><div class="gallery_item" data-languages="1"data-categories="1">
+					<a href="/g/718845/" title="NG!">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/ux0gw3ybjd/thumb.jpg">
+						<div class="caption">NG!</div>
+					</a>
+				</div><div class="gallery_item" data-artists="14418"data-groups="90064"data-languages="2"data-categories="1">
+					<a href="/g/718844/" title="戦乙女といくさごと！〜女聖騎士編Vol.2〜">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/mxlpcdy2j5/thumb.jpg">
+						<div class="caption">[ねこのおやしろ (ましゅー)] 戦乙女といくさごと！〜女聖騎士編Vol.2〜</div>
+					</a>
+				</div><div class="gallery_item" data-languages="1"data-categories="1">
+					<a href="/g/718843/" title="MY LOVING TEACHER">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/8pug6maw2r/thumb.jpg">
+						<div class="caption">[RINGO6678] MY LOVING TEACHER [English]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="21 120 694"data-artists="34058"data-languages="3"data-categories="1">
+					<a href="/g/718842/" title="Hot Mess Of A Family">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/navi148t35/thumb.jpg">
+						<div class="caption">[아인(IN)] Hot Mess Of A Family (Pixiv Fanbox) [最爱吃手手的大bt个人汉化]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="12 22 27 33 37 50 51 82 186 387"data-artists="33547"data-languages="1"data-categories="2">
+					<a href="/g/718840/" title="Soredemo Ashita mo Kareshi ga ii - Chapter 1-32">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/mlxjfok42e/thumb.jpg">
+						<div class="caption">[Miike Kei] Soredemo Ashita mo Kareshi ga ii - Chapter 1-32 (English)</div>
+					</a>
+				</div><div class="gallery_item" data-artists="29052"data-languages="2"data-categories="1">
+					<a href="/g/718839/" title="サダヨシ">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/imf7pwqsxk/thumb.jpg">
+						<div class="caption">[べつ草] サダヨシ</div>
+					</a>
+				</div><div class="gallery_item" data-artists="29052"data-languages="2"data-categories="1">
+					<a href="/g/718838/" title="ライフセーバー">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/n67ti5m2rc/thumb.jpg">
+						<div class="caption">[べつ草] ライフセーバー</div>
+					</a>
+				</div><div class="gallery_item" data-tags="31 33 38 50 145 215"data-artists="33353"data-languages="1"data-categories="2">
+					<a href="/g/718837/" title="The Grey Goddess - Chapter 1-2">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/9kemrgv1cj/thumb.jpg">
+						<div class="caption">[Mitsugu Kuromoto] The Grey Goddess - Chapter 1-2 (ENGLISH)</div>
+					</a>
+				</div><div class="gallery_item" data-tags="5 6 20 21 24 28 90 162 195 283 705"data-artists="32526"data-groups="101402"data-languages="3"data-categories="1">
+					<a href="/g/718836/" title="Akogare datta Muchi Kyonyuu Onna Kyoushi to Yoru no Umibe Ecchi">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/0ilsdebyfx/thumb.jpg">
+						<div class="caption">[Yori Manga Seisakusho (Yori Man)] Akogare datta Muchi Kyonyuu Onna Kyoushi to Yoru no Umibe Ecchi [Chinese] [Digital]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="705"data-languages="3"data-categories="1">
+					<a href="/g/718835/" title="スパイ・潜入・快楽堕ち">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/h7g0jfiaxq/thumb.jpg">
+						<div class="caption">[キルタイムコミュニケーション (ミツコア)]  スパイ・潜入・快楽堕ち[中国翻訳]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="5 6 20 21 44 75 79 88 200 294 705"data-artists="32925"data-groups="101757"data-languages="3"data-categories="1">
+					<a href="/g/718834/" title="Boku no Gakkou no Hokeni wa Kitto... Succubus da!!">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/x7u92bvhl3/thumb.jpg">
+						<div class="caption">[Kitsune no Ongaeshi (Suzugami)] Boku no Gakkou no Hokeni wa Kitto... Succubus da!! (VRChat) [Chinese]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="1 2 3 5 6 59 94"data-artists="13368"data-languages="1"data-categories="2">
+					<a href="/g/718833/" title="Akugami Seiiki | Evil Goddess's SEX ZONE!">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/6aplngsc0z/thumb.jpg">
+						<div class="caption">[Chiguchi Miri] Akugami Seiiki | Evil Goddess&#039;s SEX ZONE! (COMIC LOE VOL. 29 LOE Nile no Megumi) [English] [Team Rabu2]</div>
+					</a>
+				</div><div class="gallery_item" data-parodies="1557"data-groups="98500"data-languages="3"data-categories="1">
+					<a href="/g/718832/" title="Taimanin Sakura, Mamono to Kozukuri! | 对魔忍樱、与魔物造人中！">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/f32p4wex70/thumb.jpg">
+						<div class="caption">[Ero Doukoukai] Taimanin Sakura, Mamono to Kozukuri! | 对魔忍樱、与魔物造人中！ (Taimanin Asagi) [Chinese] [廉价汉化组]</div>
+					</a>
+				</div><div class="gallery_item" data-artists="29052"data-languages="2"data-categories="1">
+					<a href="/g/718831/" title="姉系と狼の甘々セックス">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/hw8exnar36/thumb.jpg">
+						<div class="caption">[べつ草] 姉系と狼の甘々セックス</div>
+					</a>
+				</div><div class="gallery_item" data-artists="29052"data-languages="2"data-categories="1">
+					<a href="/g/718830/" title="ホロケウカムイ">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/ounpr5g9sv/thumb.jpg">
+						<div class="caption">[べつ草] ホロケウカムイ</div>
+					</a>
+				</div><div class="gallery_item" data-tags="3 7 18"data-artists="26676"data-characters="19286"data-parodies="4389"data-groups="98130"data-languages="3"data-categories="1">
+					<a href="/g/718829/" title="紫雨こころちゃんがおじさんち●ぽにこころキュンキュンさせられる本">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/4pye0tsaub/thumb.jpg">
+						<div class="caption">(C106) [ビーメロクリシェ (サインこす)] 紫雨こころちゃんがおじさんち●ぽにこころキュンキュンさせられる本 (キミとアイドルプリキュア♪) [Chinese] [種付大叔個人漢化&amp;無修loli重嵌] [Decensored] [33P]</div>
+					</a>
+				</div><div class="gallery_item" data-artists="29052"data-languages="2"data-categories="1">
+					<a href="/g/718828/" title="路〇団長とトカゲ">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/clp0agdsq6/thumb.jpg">
+						<div class="caption">[べつ草] 路〇団長とトカゲ</div>
+					</a>
+				</div><div class="gallery_item" data-tags="6 21 22 42 81 94 137 146 174 232 241 705"data-artists="26056"data-groups="96812"data-languages="3"data-categories="1">
+					<a href="/g/718827/" title="Yurufuwa Futanari Kanojo to Amaama Gyaku Anal Ecchi">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/d9gy0i28ob/thumb.jpg">
+						<div class="caption">[Blue Lung (Lung)] Yurufuwa Futanari Kanojo to Amaama Gyaku Anal Ecchi [Chinese]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="602"data-artists="646"data-languages="1"data-categories="2">
+					<a href="/g/718826/" title="Truth Between The Lies">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/9btwdc7v0s/thumb.jpg">
+						<div class="caption">[F4U] Truth Between The Lies</div>
+					</a>
+				</div><div class="gallery_item" data-tags="24 38 248 554"data-artists="20689"data-languages="2"data-categories="1">
+					<a href="/g/718825/" title="巨大魔法青年イブキくん">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/jb5n813oag/thumb.jpg">
+						<div class="caption">[rakiA] 巨大魔法青年イブキくん [Japanese]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="3 161"data-artists="19616"data-languages="3"data-categories="2">
+					<a href="/g/718824/" title="Usukute Hosokute Chicchakute | 平平坦坦细细嫩嫩小小可爱">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/a8746j03ul/thumb.jpg">
+						<div class="caption">[Aruma] Usukute Hosokute Chicchakute | 平平坦坦细细嫩嫩小小可爱 [Chinese] [猫瓶瓶汉化组] [Digital]</div>
+					</a>
+				</div><div class="gallery_item" data-tags="295"data-languages="2"data-categories="1">
+					<a href="/g/718823/" title="【灯吐息】オリジナル獣化兵漫画">
+						<div class="inner_gallery">
+							<div class="ribbon ribbon-left ribbon-color">NEW</div>
+						</div>
+						<img alt="" class="lazy preloader" width="250" height="353" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 0 70 70'%3E%3C/svg%3E" data-src="https://i5.nhentaimg.com/018/t29pgi6syc/thumb.jpg">
+						<div class="caption">【灯吐息】オリジナル獣化兵(ゾアノイド)漫画</div>
+					</a>
+				</div></div>
+			</div><ul class='pagination'><li class='page-item disabled'><a class='page-link' href='#' tabindex='-1'>&lsaquo; Previous</a></li><li class='page-item active'><a class='page-link' href='#'>1</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=2'>2</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=3'>3</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=4'>4</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=5'>5</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=6'>6</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=7'>7</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=8'>8</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=9'>9</a></li><li class='page-item disabled'><a class='page-link' href='#' tabindex='-1'>...</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=27765'>27765</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=27766'>27766</a></li><li class='page-item'><a class='page-link' href='//nhentai.xxx?page=2'>Next &rsaquo;</a></li></ul>		
+		</div>
+		
+	</div>
+</div>
+
+
+<div class="ddat" style="margin:0 0 2.8em 0;display:flex;justify-content:center;">
+	<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+	<!--//<![CDATA[
+		document.write ("<scr"+"ipt type='text/javascript' src='https://go.hentaigold.net/id/122/'><\/scr"+"ipt>");
+	//]]>-->
+	</script>
+</div>
+
+
+
+<div class="footer">
+	<div class="footer_wrap">
+		<ul>
+			<li><a href="/">Home</a></li>
+			<li><a href="/random/">Random</a></li>
+			<li><a href="/tos/">TOS</a></li>
+			<li><a href="/contact/">Contact</a></li>
+			<li><a target="_blank" rel="nofollow noopener" href="https://hentaiera.com/">Hentai Manga</a></li>
+			<li><a target="_blank" rel="nofollow noopener" href="https://theporndude.com/">ThePornDude</a></li>
+		</ul>
+	<div>
+</div>
+
+
+<div class="tracker">
+	<script id="_wau2rc" type="d58c2bcb0bcd92e6236c7c24-text/javascript">var _wau = _wau || []; _wau.push(["small", "6bqn3xcqd5", "2rc"]);</script><script async src="//waust.at/s.js" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+</div>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SG88FH4MBC" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SG88FH4MBC');
+</script>
+
+<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+<!--//<![CDATA[
+	document.write ("<scr"+"ipt type='text/javascript' src='https://go.hentaigold.net/id/127/'><\/scr"+"ipt>");
+//]]>-->
+</script>
+
+<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+document.write("\u003Cscript type=\u0022text\/javascript\u0022 src=\u0022https:\/\/go.hentaigold.net\/id\/125\/\u0022\u003E\u003C\/script\u003E");
+</script>
+
+
+<script src="https://nhentai.xxx/js/lazyload.min.js" type="d58c2bcb0bcd92e6236c7c24-text/javascript"></script>
+<script type="d58c2bcb0bcd92e6236c7c24-text/javascript">
+(function () {
+	
+	function logElementEvent(eventName, element) {
+	  console.log(Date.now(), eventName, element.getAttribute("data-src"));
+	}
+	
+	var callback_error = function (element) {
+	  element.src =
+		"https://nhentai.xxx/images/load_error.png";
+	};
+	
+	var ll = new LazyLoad({
+		threshold: 0,
+		callback_error: callback_error
+	});
+})();
+</script>
+
+<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="d58c2bcb0bcd92e6236c7c24-|49" defer></script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a644b416dd1032e2',t:'MTc5NjMyMzI2NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a644b416dd1032e2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+</html>

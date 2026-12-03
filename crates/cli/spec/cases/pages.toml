@@ -1,0 +1,4 @@
+bin.name = "yomu"
+args = ["pages", "--fixture", "gallery", "--json"]
+status.code = 0
+fs.sandbox = true

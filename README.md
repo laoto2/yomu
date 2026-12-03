@@ -1,0 +1,103 @@
+# Yomu
+
+A manga reader written in Rust, inspired by Mihon's UX but built as a native
+Rust app: Slint for the interface, one Rust engine for sources, library and
+reader. No JVM, no WebView, no extension APK runtime.
+
+> Status: `v0.1` scaffold. The engine parses nhentai.xxx listings, details,
+> page JSON and "More Like This"; the CLI is gated by `rust-anything`; the
+> Slint shell has Browse → Detail → Reader → Related navigation. Real data
+> wiring and Android packaging are the next slices.
+
+## Why
+
+Mihon is excellent, but its Android UI, extension host and image pipeline are
+JVM-heavy. Yomu keeps the parts that matter and moves the hot path to Rust:
+
+- one binary per ABI, no JVM startup, no Kotlin extension host;
+- sources are Rust modules behind a `Source` trait;
+- the reader owns decode, cache and windowing instead of a WebView;
+- the engine is testable from a CLI, so behaviour is checked before touching UI.
+
+The trade-off is deliberate: **Mihon extension APKs do not load in v0.1**.
+Native sources ship first; a Rust/WASM plugin SDK and an optional Kotlin
+extension bridge are on the roadmap.
+
+## Crates
+
+| Crate | Role |
+|---|---|
+| `crates/core` | Models, `Source` trait, nhentai.xxx parser, related merge |
+| `crates/cli` | Headless CLI + `rust-anything` spec cases |
+| `crates/app` | Slint UI, desktop and Android (`NativeActivity`) |
+
+## Quick start
+
+```sh
+cargo run -p yomu -- popular --json
+cargo run -p yomu -- search "big breasts" --json
+cargo run -p yomu -- details https://nhentai.xxx/g/718181/ --json
+cargo run -p yomu -- pages https://nhentai.xxx/g/718181/ --json
+cargo run -p yomu -- related https://nhentai.xxx/g/718181/ --json
+```
+
+Offline, using the embedded fixtures:
+
+```sh
+cargo run -p yomu -- details --fixture gallery --json
+cargo run -p yomu -- pages   --fixture gallery --json
+cargo run -p yomu -- related --fixture gallery --json
+```
+
+Desktop UI:
+
+```sh
+cargo run -p yomu-app
+```
+
+Tests:
+
+```sh
+cargo test --workspace
+```
+
+## rust-anything
+
+The repo is wired to [rust-anything](https://github.com/erkamyaman/rust-anything):
+the MCP server is registered with OpenCode, the skill is installed, and the
+engine has a spec the tool can gate.
+
+```sh
+rust-anything spec check crates/cli
+rust-anything spec approve crates/cli   # the user's step
+```
+
+The CLI cases live in `crates/cli/spec/cases` and run against embedded HTML
+fixtures, so they are deterministic and network-free.
+
+## Android
+
+Slint targets Android through `cargo-apk2` and NDK r30+:
+
+```sh
+rustup target add aarch64-linux-android x86_64-linux-android
+cargo install cargo-apk2
+cargo apk2 build --target x86_64-linux-android --lib --release
+```
+
+The manifest metadata lives in `crates/app/Cargo.toml`.
+
+## Sources
+
+`nhentai.xxx` is the first source. Related is the site's "More Like This"
+block plus a tag-search fill (two random content tags, capped at 20), deduped
+and never including the current gallery.
+
+## Legal
+
+Yomu is a reader. It hosts no content and ships no credentials. Sources are
+user-selected; follow the law where you are. Adult content is 18+ only.
+
+## License
+
+MIT OR Apache-2.0.
