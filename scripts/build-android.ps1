@@ -26,10 +26,17 @@ $env:https_proxy = ""
 $env:NO_PROXY = "*"
 
 Push-Location "$root\crates\app"
+$previous = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 try {
     cargo apk2 build --target x86_64-linux-android --lib
+    if ($LASTEXITCODE -ne 0) { throw "cargo apk2 failed with exit code $LASTEXITCODE" }
 } finally {
+    $ErrorActionPreference = $previous
     Pop-Location
 }
 
-Write-Host "APK: $root\target\debug\apk\yomu.apk"
+$apk = Get-ChildItem "$root\target\debug\apk" -Filter "*.apk" -ErrorAction SilentlyContinue |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1
+if ($apk) { Write-Host "APK: $($apk.FullName)" }

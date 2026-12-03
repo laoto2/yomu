@@ -1,9 +1,11 @@
 import { Button, ScrollView } from "std-widgets.slint";
 
 export struct Card {
+    id: string,
     title: string,
     subtitle: string,
     tint: color,
+    cover: image,
 }
 
 component MangaRow inherits Rectangle {
@@ -22,6 +24,14 @@ component MangaRow inherits Rectangle {
             width: 60px;
             border-radius: 8px;
             background: card.tint;
+            clip: true;
+
+            Image {
+                source: card.cover;
+                width: 60px;
+                height: 80px;
+                image-fit: cover;
+            }
         }
 
         VerticalLayout {
@@ -44,7 +54,40 @@ component MangaRow inherits Rectangle {
     }
 
     TouchArea {
-        clicked => { root.picked(card.title); }
+        clicked => { root.picked(card.id); }
+    }
+}
+
+component RelatedCard inherits Rectangle {
+    in property <Card> data;
+    in property <length> card-w: 86px;
+    callback picked(string);
+
+    width: card-w;
+    height: card-w * 1.42;
+    border-radius: 8px;
+    background: data.tint;
+    clip: true;
+
+    Image {
+        source: data.cover;
+        width: 100%;
+        height: 100%;
+        image-fit: cover;
+    }
+
+    Text {
+        x: 4px;
+        y: 4px;
+        width: parent.width - 8px;
+        text: data.title;
+        color: white;
+        font-size: 9px;
+        wrap: word-wrap;
+    }
+
+    TouchArea {
+        clicked => { root.picked(data.id); }
     }
 }
 
@@ -56,10 +99,19 @@ export component MainWindow inherits Window {
     in-out property <string> selected-title;
     in-out property <string> selected-subtitle;
     in-out property <string> page-label;
+    in-out property <image> selected-cover;
+    in-out property <[image]> page-images;
+    in-out property <[bool]> page-loaded;
+    in-out property <[string]> page-urls;
+    in-out property <[float]> page-aspects;
+    in-out property <int> page-count: 0;
+    in-out property <bool> pages-ready: false;
+    in-out property <length> page-height: (self.width - 16px) * 1.414;
 
     callback picked(string);
     callback back();
     callback read();
+    callback ensure-pages(float, float, float);
 
     title: "Yomu";
     width: 420px;
@@ -87,7 +139,7 @@ export component MainWindow inherits Window {
                 spacing: 8px;
                 for card in browse : MangaRow {
                     card: card;
-                    picked(title) => { root.picked(title); }
+                    picked(id) => { root.picked(id); }
                 }
             }
         }
@@ -117,6 +169,14 @@ export component MainWindow inherits Window {
             height: 220px;
             border-radius: 14px;
             background: #24243a;
+            clip: true;
+
+            Image {
+                source: selected-cover;
+                width: 100%;
+                height: 100%;
+                image-fit: cover;
+            }
         }
 
         Text {
@@ -144,23 +204,14 @@ export component MainWindow inherits Window {
             font-weight: 600;
         }
 
-        HorizontalLayout {
-            spacing: 8px;
-            for card in related : Rectangle {
-                width: 86px;
-                height: 120px;
-                border-radius: 8px;
-                background: card.tint;
-                clip: true;
+        Flickable {
+            height: 130px;
 
-                Text {
-                    x: 4px;
-                    y: 4px;
-                    width: 78px;
-                    text: card.title;
-                    color: white;
-                    font-size: 9px;
-                    wrap: word-wrap;
+            HorizontalLayout {
+                spacing: 8px;
+                for card in related : RelatedCard {
+                    data: card;
+                    picked(id) => { root.picked(id); }
                 }
             }
         }
@@ -178,36 +229,63 @@ export component MainWindow inherits Window {
                 text: "←";
                 clicked => { root.reader = false; }
             }
-            Text {
-                text: selected-title;
-                color: white;
-                font-size: 13px;
-                vertical-alignment: center;
+            VerticalLayout {
+                alignment: center;
                 horizontal-stretch: 1;
-                wrap: word-wrap;
-            }
-            Text {
-                text: page-label;
-                color: #8b8b9a;
-                font-size: 11px;
-                vertical-alignment: center;
+
+                Text {
+                    text: selected-title;
+                    color: white;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: page-label;
+                    color: #8b8b9a;
+                    font-size: 10px;
+                }
             }
         }
 
         ScrollView {
+            changed content-y => {
+                root.ensure-pages(-self.content-y / 1px, self.visible-height / 1px, (root.width - 16px) / 1px);
+            }
+
             VerticalLayout {
                 spacing: 4px;
 
-                for i in 6 : Rectangle {
-                    height: 420px;
-                    border-radius: 6px;
-                    background: #1c1c28;
+                if !pages-ready : VerticalLayout {
+                    spacing: 4px;
+                    for i in 6 : Rectangle {
+                        height: root.page-height;
+                        border-radius: 6px;
+                        background: #1c1c28;
 
-                    Text {
-                        text: "page";
-                        color: #6f6f82;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
+                        Text {
+                            text: "page";
+                            color: #6f6f82;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                if pages-ready : VerticalLayout {
+                    spacing: 4px;
+                    for i in root.page-count : Rectangle {
+                        width: root.width - 16px;
+                        height: max(120px, (root.width - 16px) * root.page-aspects[i]);
+                        border-radius: 6px;
+                        background: #15151f;
+                        clip: true;
+
+                        Image {
+                            source: root.page-images[i];
+                            width: parent.width;
+                            height: parent.height;
+                            image-fit: contain;
+                        }
                     }
                 }
 
@@ -218,26 +296,20 @@ export component MainWindow inherits Window {
                     font-weight: 600;
                 }
 
-                HorizontalLayout {
-                    spacing: 8px;
-                    for card in related : Rectangle {
-                        width: 90px;
-                        height: 126px;
-                        border-radius: 8px;
-                        background: card.tint;
-                        clip: true;
+                Flickable {
+                    height: 130px;
 
-                        Text {
-                            x: 4px;
-                            y: 4px;
-                            width: 82px;
-                            text: card.title;
-                            color: white;
-                            font-size: 9px;
-                            wrap: word-wrap;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        for card in related : RelatedCard {
+                            data: card;
+                            card-w: 90px;
+                            picked(id) => { root.picked(id); }
                         }
                     }
                 }
+
+                Rectangle { height: 24px; }
             }
         }
     }

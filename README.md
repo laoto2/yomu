@@ -4,10 +4,11 @@ A manga reader written in Rust, inspired by Mihon's UX but built as a native
 Rust app: Slint for the interface, one Rust engine for sources, library and
 reader. No JVM, no WebView, no extension APK runtime.
 
-> Status: `v0.1` scaffold. The engine parses nhentai.xxx listings, details,
-> page JSON and "More Like This"; the CLI is gated by `rust-anything`; the
-> Slint shell is wired to the fixture data and runs as a debug APK on MuMu
-> (Android 12, x86_64). Network loading, page images and library are next.
+> Status: `v0.1`. Live nhentai.xxx browse, covers, details and related titles
+> feed the Slint UI; the reader decodes real pages in a window around the
+> viewport and ends with the horizontally scrollable related strip. The debug
+> APK runs on MuMu (Android 12, x86_64). Library, search UI and downloads are
+> next.
 
 ## Why
 
@@ -89,7 +90,21 @@ The script finds the SDK/NDK, clears a dead local proxy for Skia's binary
 fetch, and writes `target/debug/apk/yomu.apk`. Install it on a running MuMu
 instance with `adb install -r`, or use the MuMu MCP tools.
 
+The reader keeps a window of decoded pages around the viewport, fetches at most
+four at a time, retries transient failures, and evicts pages that fall behind.
+Slot height follows each page's real aspect ratio, so spreads and cover pages
+do not leave fixed-height holes.
+
 The manifest metadata lives in `crates/app/Cargo.toml`.
+
+## Layout sandbox
+
+Set `YOMU_TEST_PAGE` to a local image to run the reader on the desktop with
+that page and no network:
+
+```powershell
+$env:YOMU_TEST_PAGE="$PWD\page.png"; cargo run -p yomu-app
+```
 
 ## Sources
 
