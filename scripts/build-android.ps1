@@ -1,9 +1,15 @@
-# Build the Yomu APK for an x86_64 emulator (MuMu, Android Studio AVD).
+# Build the Yomu APK for MuMu (x86_64), a real phone (arm64), or both.
 # Requires: Rust, cargo-apk2, Android SDK + NDK r30.
 #
-#   .\scripts\build-android.ps1            # debug
-#   .\scripts\build-android.ps1 -Release   # optimized (much faster reader)
-param([switch]$Release)
+#   .\scripts\build-android.ps1                      # debug x86_64
+#   .\scripts\build-android.ps1 -Release             # optimized x86_64
+#   .\scripts\build-android.ps1 -Release -Abi arm64  # optimized arm64
+#   .\scripts\build-android.ps1 -Release -Abi both   # both ABIs
+param(
+    [switch]$Release,
+    [ValidateSet("x86_64", "arm64", "both")]
+    [string]$Abi = "x86_64"
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -30,11 +36,15 @@ $env:http_proxy = ""
 $env:https_proxy = ""
 $env:NO_PROXY = "*"
 
-$cargoArgs = @("apk2", "build", "--target", "x86_64-linux-android", "--lib")
+$targets = switch ($Abi) {
+    "x86_64" { @("x86_64-linux-android") }
+    "arm64" { @("aarch64-linux-android") }
+    "both" { @("x86_64-linux-android", "aarch64-linux-android") }
+}
+
 $profile = "debug"
 if ($Release) {
     $profile = "release"
-    $cargoArgs += "--release"
     # Local testing only: sign with the debug key unless a release key is set.
     if (-not $env:CARGO_APK_RELEASE_KEYSTORE) {
         $env:CARGO_APK_RELEASE_KEYSTORE = "$env:USERPROFILE\.android\debug.keystore"
@@ -44,18 +54,26 @@ if ($Release) {
     }
 }
 
-Push-Location "$root\crates\app"
-$previous = $ErrorActionPreference
-$ErrorActionPreference = "Continue"
-try {
-    cargo @cargoArgs
-    if ($LASTEXITCODE -ne 0) { throw "cargo apk2 failed with exit code $LASTEXITCODE" }
-} finally {
-    $ErrorActionPreference = $previous
-    Pop-Location
-}
+foreach ($target in $targets) {
+    $cargoArgs = @("apk2", "build", "--target", $target, "--lib")
+    if ($Release) { $cargoArgs += "--release" }
 
-$apk = Get-ChildItem "$root\target\$profile\apk" -Filter "*.apk" -ErrorAction SilentlyContinue |
-    Sort-Object LastWriteTime -Descending |
-    Select-Object -First 1
-if ($apk) { Write-Host "APK: $($apk.FullName)" }
+    Push-Location "$root\crates\app"
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        cargo @cargoArgs
+        if ($LASTEXITCODE -ne 0) { throw "cargo apk2 failed for $target with exit code $LASTEXITCODE" }
+    } finally {
+        $ErrorActionPreference = $previous
+        Pop-Location
+    }
+
+    # cargo-apk2 writes one APK per run; copy it before the next target
+    # overwrites the same path.
+    $apk = "$root\target\$profile\apk\yomu.apk"
+    if (-not (Test-Path $apk)) { throw "APK not found at $apk" }
+    $dest = "$root\target\$profile\apk\yomu-$target.apk"
+    Copy-Item $apk $dest -Force
+    Write-Host "APK: $dest"
+}

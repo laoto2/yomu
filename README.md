@@ -86,14 +86,18 @@ rustup target add aarch64-linux-android x86_64-linux-android
 cargo install cargo-apk2
 ./scripts/build-android.ps1
 ./scripts/build-android.ps1 -Release
+./scripts/build-android.ps1 -Release -Abi arm64   # real phones
+./scripts/build-android.ps1 -Release -Abi both    # emulator + phones
 ```
 
 The script finds the SDK/NDK, clears a dead local proxy for Skia's binary
-fetch, and writes the APK under `target/<profile>/apk/`. Debug is fine for
-layout work; **use `-Release` for the reader** — WebP decode and layout are
-several times faster. For local release tests the script signs with the Android
-debug key; set `CARGO_APK_RELEASE_KEYSTORE` and
-`CARGO_APK_RELEASE_KEYSTORE_PASSWORD` to sign with your own key.
+fetch, and writes one APK per ABI under `target/<profile>/apk/`
+(`yomu-x86_64-linux-android.apk`, `yomu-aarch64-linux-android.apk`, plus the
+last built `yomu.apk`). Debug is fine for layout work; **use `-Release` for the
+reader** — WebP decode and layout are several times faster. For local release
+tests the script signs with the Android debug key; set
+`CARGO_APK_RELEASE_KEYSTORE` and `CARGO_APK_RELEASE_KEYSTORE_PASSWORD` to sign
+with your own key.
 
 Install it on a running MuMu instance with `adb install -r`, or use the MuMu
 MCP tools.

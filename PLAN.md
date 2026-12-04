@@ -125,6 +125,7 @@ Kotlin; they cannot run in-process without a JVM.
 
 - [x] Android debug APK builds with `cargo-apk2` + NDK r30 and runs on MuMu
       (x86_64, Android 12).
+- [x] Release APKs for x86_64 emulators and arm64 phones from one script.
 - [x] Slint browse, detail and related screens wired to `yomu-core` fixtures.
 - [x] Detail meta from the real parser: artist, tag count, 65 pages.
 - [x] Live popular listing and cover loading from nhentai.xxx.
