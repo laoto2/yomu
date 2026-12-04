@@ -37,6 +37,9 @@ const MIN_SLOT_HEIGHT: f32 = 1.0;
 const PAGE_CONCURRENCY: usize = 8;
 const PREFETCH_AHEAD: usize = 6;
 const BROWSE_PAGE_SIZE: usize = 24;
+const FEED_POPULAR: u32 = 0;
+const FEED_LATEST: u32 = 1;
+const FEED_SEARCH: u32 = 2;
 
 /// Latest reader window, packed as `(start << 32) | end`. Page tasks that no
 /// longer sit in the window drop out before spending a request.
@@ -62,6 +65,9 @@ struct Ctx {
     inflight: Arc<Mutex<HashSet<usize>>>,
     browse_page: Arc<AtomicU32>,
     browse_loading: Arc<AtomicBool>,
+    browse_gen: Arc<AtomicU64>,
+    feed: Arc<AtomicU32>,
+    query: Arc<Mutex<String>>,
     updating: Arc<AtomicBool>,
     clock: Arc<Mutex<(i64, usize)>>,
     current_id: Arc<Mutex<String>>,
@@ -566,10 +572,17 @@ fn entry_card(entry: &store::Entry, shelf: i32) -> Card {
     } else {
         "chưa đọc".to_string()
     };
+    let subtitle = if shelf == 2 {
+        progress.clone()
+    } else if entry.author.is_empty() {
+        "nhentai.xxx".to_string()
+    } else {
+        entry.author.clone()
+    };
     Card {
         id: entry.id.clone().into(),
         title: entry.title.clone().into(),
-        subtitle: progress.clone().into(),
+        subtitle: subtitle.into(),
         tint: tint_for(&entry.id),
         cover: cover
             .as_ref()
@@ -735,7 +748,7 @@ fn spawn_detail(id: String, weak: slint::Weak<MainWindow>, ctx: Ctx, gen: u64, r
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner()) = cover_url.clone();
         let meta = format!(
-            "{} · {} tags · {} trang",
+            "{} · {} thẻ · {} trang",
             author,
             manga.tags.len(),
             page_count
@@ -963,38 +976,68 @@ fn load_browse(page: u32, weak: slint::Weak<MainWindow>, ctx: Ctx, replace: bool
     if ctx.browse_loading.swap(true, Ordering::SeqCst) {
         return;
     }
+    let gen = ctx.browse_gen.load(Ordering::SeqCst);
+    let feed = ctx.feed.load(Ordering::SeqCst);
+    let query = ctx
+        .query
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .clone();
+    let task = ctx.clone();
     runtime().spawn(async move {
-        let result = async {
+        let list = async {
             let source = NhentaiXxx::new().ok()?;
-            let popular = source.popular(page).await.ok()?;
-            let covers = futures::future::join_all(popular.iter().take(BROWSE_PAGE_SIZE).map(
-                |manga| async move {
-                    match manga.cover.as_deref() {
-                        Some(url) => load_cover_shared(url).await,
-                        None => None,
-                    }
-                },
-            ))
-            .await;
-            let cards: Vec<CardData> = popular
-                .iter()
-                .take(BROWSE_PAGE_SIZE)
-                .zip(covers)
-                .map(|(manga, cover)| CardData::from_manga(manga).with_cover(cover))
-                .collect();
-            Some(cards)
+            match feed {
+                FEED_LATEST => source.latest(page).await.ok(),
+                FEED_SEARCH => source.search(&query, page).await.ok(),
+                _ => source.popular(page).await.ok(),
+            }
         }
         .await;
-        let Some(cards) = result else {
-            ctx.browse_loading.store(false, Ordering::SeqCst);
-            return;
+        let cards: Option<Vec<CardData>> = match list {
+            Some(list) => {
+                let covers = futures::future::join_all(list.iter().take(BROWSE_PAGE_SIZE).map(
+                    |manga| async move {
+                        match manga.cover.as_deref() {
+                            Some(url) => load_cover_shared(url).await,
+                            None => None,
+                        }
+                    },
+                ))
+                .await;
+                Some(
+                    list.iter()
+                        .take(BROWSE_PAGE_SIZE)
+                        .zip(covers)
+                        .map(|(manga, cover)| CardData::from_manga(manga).with_cover(cover))
+                        .collect(),
+                )
+            }
+            None => None,
         };
-        ctx.browse_page.store(page, Ordering::SeqCst);
-        ctx.browse_loading.store(false, Ordering::SeqCst);
+        if task.browse_gen.load(Ordering::SeqCst) != gen {
+            return;
+        }
+        task.browse_loading.store(false, Ordering::SeqCst);
+        if cards.is_some() {
+            task.browse_page.store(page, Ordering::SeqCst);
+        }
         let _ = slint::invoke_from_event_loop(move || {
             let Some(ui) = weak.upgrade() else {
                 return;
             };
+            if task.browse_gen.load(Ordering::SeqCst) != gen {
+                return;
+            }
+            ui.set_browse_loading(false);
+            let Some(cards) = cards else {
+                if replace {
+                    ui.set_browse(ModelRc::from(Rc::new(VecModel::from(Vec::<Card>::new()))));
+                }
+                ui.set_update_status("Không tải được danh sách. Kiểm tra kết nối mạng.".into());
+                return;
+            };
+            ui.set_update_status("".into());
             let mut all: Vec<Card> = if replace {
                 Vec::new()
             } else {
@@ -1008,6 +1051,59 @@ fn load_browse(page: u32, weak: slint::Weak<MainWindow>, ctx: Ctx, replace: bool
             }
             ui.set_browse(ModelRc::from(Rc::new(VecModel::from(all))));
         });
+    });
+}
+
+/// Switch the browse feed. Bumping the generation drops any response that was
+/// already in flight for the previous feed.
+fn apply_feed(ui: &MainWindow, ctx: &Ctx, feed: u32, query: String) {
+    ctx.browse_gen.fetch_add(1, Ordering::SeqCst);
+    ctx.browse_loading.store(false, Ordering::SeqCst);
+    ctx.browse_page.store(0, Ordering::SeqCst);
+    ctx.feed.store(feed, Ordering::SeqCst);
+    if let Ok(mut current) = ctx.query.lock() {
+        *current = query.clone();
+    }
+    ui.set_feed(feed as i32);
+    ui.set_active_filter(
+        if feed == FEED_SEARCH {
+            query.clone()
+        } else {
+            String::new()
+        }
+        .into(),
+    );
+    ui.set_search_query(query.clone().into());
+    ui.set_browse_loading(true);
+    ui.set_update_status("".into());
+    ui.set_browse(ModelRc::from(Rc::new(VecModel::from(Vec::<Card>::new()))));
+    load_browse(1, ui.as_weak(), ctx.clone(), true);
+}
+
+fn spawn_random(ui: &MainWindow, ctx: &Ctx) {
+    let weak = ui.as_weak();
+    let ctx = ctx.clone();
+    runtime().spawn(async move {
+        let Ok(source) = NhentaiXxx::new() else {
+            return;
+        };
+        match source.random().await {
+            Ok(manga) => {
+                let id = manga.id.clone();
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = weak.upgrade() {
+                        open_gallery(&ui, id, false, &ctx);
+                    }
+                });
+            }
+            Err(_) => {
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = weak.upgrade() {
+                        ui.set_update_status("Không lấy được truyện ngẫu nhiên.".into());
+                    }
+                });
+            }
+        }
     });
 }
 
@@ -1079,6 +1175,9 @@ pub fn build() -> MainWindow {
         inflight: Arc::new(Mutex::new(HashSet::new())),
         browse_page: Arc::new(AtomicU32::new(0)),
         browse_loading: Arc::new(AtomicBool::new(false)),
+        browse_gen: Arc::new(AtomicU64::new(0)),
+        feed: Arc::new(AtomicU32::new(FEED_POPULAR)),
+        query: Arc::new(Mutex::new(String::new())),
         updating: Arc::new(AtomicBool::new(false)),
         clock: Arc::new(Mutex::new((0, usize::MAX))),
         current_id: Arc::new(Mutex::new(String::new())),
@@ -1095,6 +1194,7 @@ pub fn build() -> MainWindow {
         ui.set_settings_reader_mode(store.settings.reader_mode);
         ui.set_settings_fit_mode(store.settings.fit_mode);
         ui.set_save_history(store.settings.save_history);
+        ui.set_browse_list(store.settings.list_mode);
     }
 
     if let Ok(path) = std::env::var("YOMU_TEST_PAGE") {
@@ -1139,7 +1239,7 @@ pub fn build() -> MainWindow {
     let author = details
         .as_ref()
         .and_then(|manga| manga.author.clone())
-        .unwrap_or_else(|| "unknown".to_string());
+        .unwrap_or_else(|| "không rõ".to_string());
 
     let initial: Vec<Card> = parse_list(HOME_FIXTURE)
         .iter()
@@ -1188,7 +1288,20 @@ pub fn build() -> MainWindow {
         ui.set_detail(true);
     }
 
+    if std::env::var("YOMU_TEST_LIST").is_ok() {
+        ui.set_browse_list(true);
+    }
+    if let Ok(query) = std::env::var("YOMU_TEST_SEARCH") {
+        ui.set_search_open(true);
+        ui.set_search_query(query.into());
+    }
+    if std::env::var("YOMU_TEST_FILTER").is_ok() {
+        ui.set_filter_open(true);
+        ui.set_filter_query("big breasts".into());
+    }
+
     // Live browse: fetch the first page and all covers, then swap the model.
+    ui.set_browse_loading(true);
     load_browse(1, ui.as_weak(), ctx.clone(), true);
 
     {
@@ -1356,9 +1469,13 @@ pub fn build() -> MainWindow {
         let ctx = ctx.clone();
         ui.on_refresh_browse(move || {
             if let Some(ui) = weak.upgrade() {
-                ui.set_browse(ModelRc::from(Rc::new(VecModel::from(Vec::<Card>::new()))));
-                ctx.browse_page.store(0, Ordering::SeqCst);
-                load_browse(1, weak.clone(), ctx.clone(), true);
+                let feed = ctx.feed.load(Ordering::SeqCst);
+                let query = ctx
+                    .query
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .clone();
+                apply_feed(&ui, &ctx, feed, query);
             }
         });
     }
@@ -1449,6 +1566,96 @@ pub fn build() -> MainWindow {
         ui.on_step_gallery(move |delta| {
             if let Some(ui) = weak.upgrade() {
                 step_gallery(&ui, delta, &ctx);
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_toggle_browse_list(move || {
+            if let Some(ui) = weak.upgrade() {
+                let list = !ui.get_browse_list();
+                ui.set_browse_list(list);
+                if let Ok(mut store) = ctx.store.lock() {
+                    store.settings.list_mode = list;
+                    store.save();
+                }
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_search_submitted(move |query| {
+            let query = query.trim().to_string();
+            if query.is_empty() {
+                return;
+            }
+            if let Some(ui) = weak.upgrade() {
+                apply_feed(&ui, &ctx, FEED_SEARCH, query);
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_close_search(move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.set_search_open(false);
+                ui.set_search_query("".into());
+                if ui.get_feed() == FEED_SEARCH as i32 {
+                    apply_feed(&ui, &ctx, FEED_POPULAR, String::new());
+                }
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_feed_changed(move |feed| {
+            if let Some(ui) = weak.upgrade() {
+                apply_feed(&ui, &ctx, feed.clamp(0, 1) as u32, String::new());
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_random_requested(move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.set_update_status("Đang chọn truyện ngẫu nhiên…".into());
+                spawn_random(&ui, &ctx);
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_filter_apply(move |query| {
+            let query = query.trim().to_string();
+            if let Some(ui) = weak.upgrade() {
+                if query.is_empty() {
+                    apply_feed(&ui, &ctx, FEED_POPULAR, String::new());
+                } else {
+                    apply_feed(&ui, &ctx, FEED_SEARCH, query);
+                }
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_filter_clear(move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.set_search_query("".into());
+                apply_feed(&ui, &ctx, FEED_POPULAR, String::new());
             }
         });
     }

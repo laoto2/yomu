@@ -240,6 +240,278 @@ component SeekBar inherits Rectangle {
     }
 }
 
+// Vector icons keep the dock crisp on every density; text glyphs rendered
+// differently on Android and the desktop and read as placeholder art.
+component Glyph inherits Rectangle {
+    in property <int> kind: 0;
+    in property <color> tint: #e9e9f2;
+    in property <length> glyph-size: 22px;
+
+    width: glyph-size;
+    height: glyph-size;
+    background: transparent;
+
+    // compass
+    if root.kind == 0 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.7px;
+        commands: "M12 2.6a9.4 9.4 0 1 0 0 18.8a9.4 9.4 0 1 0 0 -18.8";
+    }
+    if root.kind == 0 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M18.4 5.6L14.1 14.1L5.6 18.4L9.9 9.9Z";
+    }
+
+    // books
+    if root.kind == 1 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M3.6 4.8h3.2v14.6H3.6Z M8.4 3.2h3.2v16.2H8.4Z M14.2 18.8l3.5-13.6l2.9.7l-3.5 13.6Z";
+    }
+
+    // clock
+    if root.kind == 2 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.7px;
+        commands: "M12 2.8a9.2 9.2 0 1 0 0 18.4a9.2 9.2 0 1 0 0 -18.4";
+    }
+    if root.kind == 2 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M11.1 6.5h1.7v6h4.2v1.7h-5.9Z";
+    }
+
+    // update / download
+    if root.kind == 3 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.8px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M12 3.2v11.2 M7.1 9.9l4.9 4.9l4.9 -4.9 M4.4 19.4h15.2";
+    }
+
+    // sliders
+    if root.kind == 4 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.7px;
+        stroke-line-cap: round;
+        commands: "M4 7.2h16 M4 12h16 M4 16.8h16";
+    }
+    if root.kind == 4 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M9.3 5.2a2 2 0 1 0 0 4a2 2 0 1 0 0 -4 M15.1 10a2 2 0 1 0 0 4a2 2 0 1 0 0 -4 M7.5 14.8a2 2 0 1 0 0 4a2 2 0 1 0 0 -4";
+    }
+
+    // dice
+    if root.kind == 5 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.7px;
+        commands: "M6.2 3.4h11.6a2.8 2.8 0 0 1 2.8 2.8v11.6a2.8 2.8 0 0 1 -2.8 2.8H6.2a2.8 2.8 0 0 1 -2.8 -2.8V6.2a2.8 2.8 0 0 1 2.8 -2.8Z";
+    }
+    if root.kind == 5 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M8.4 7.15a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0 -2.5 M15.6 7.15a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0 -2.5 M12 10.75a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0 -2.5 M8.4 14.35a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0 -2.5 M15.6 14.35a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0 -2.5";
+    }
+
+    // trending up
+    if root.kind == 6 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.8px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M3.2 17.6l6 -6l3.6 3.6l8 -8 M15.6 7.2h5.2v5.2";
+    }
+
+    // calendar
+    if root.kind == 7 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.7px;
+        stroke-line-cap: round;
+        commands: "M4.4 5.6a2 2 0 0 1 2 -2h11.2a2 2 0 0 1 2 2v13a2 2 0 0 1 -2 2H6.4a2 2 0 0 1 -2 -2Z M4.4 9.4h15.2 M8.2 2.4v4 M15.8 2.4v4";
+    }
+    if root.kind == 7 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M10.4 12.4h3.2v3.2h-3.2Z";
+    }
+
+    // funnel
+    if root.kind == 8 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M3.6 4.4h16.8l-6.6 7.8v6l-3.6 1.9v-7.9Z";
+    }
+
+    // magnifier
+    if root.kind == 9 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.8px;
+        stroke-line-cap: round;
+        commands: "M10.8 3.2a7.6 7.6 0 1 0 0 15.2a7.6 7.6 0 1 0 0 -15.2 M16.4 16.4l4.2 4.2";
+    }
+
+    // grid
+    if root.kind == 10 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M4 4h7v7H4Z M13 4h7v7h-7Z M4 13h7v7H4Z M13 13h7v7h-7Z";
+    }
+
+    // list
+    if root.kind == 11 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        fill: root.tint;
+        commands: "M4 5.2h2.6v2.6H4Z M9.2 5.6h10.8v1.8H9.2Z M4 10.7h2.6v2.6H4Z M9.2 11.1h10.8v1.8H9.2Z M4 16.2h2.6v2.6H4Z M9.2 16.6h10.8v1.8H9.2Z";
+    }
+
+    // close
+    if root.kind == 12 : Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.tint;
+        stroke-width: 1.8px;
+        stroke-line-cap: round;
+        commands: "M6.2 6.2l11.6 11.6 M17.8 6.2l-11.6 11.6";
+    }
+}
+
+component GlyphButton inherits Rectangle {
+    in property <int> glyph: 0;
+    in property <bool> active: false;
+    in property <length> glyph-size: 20px;
+    callback clicked;
+
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: active ? #ff4d7926 : #ffffff0a;
+    animate background { duration: 140ms; }
+
+    Glyph {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        kind: root.glyph;
+        tint: root.active ? #ff8fa8 : #dcdce8;
+        glyph-size: root.glyph-size;
+    }
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: 11px;
+        background: #ffffff;
+        opacity: ta.pressed ? 0.10 : 0;
+        animate opacity { duration: 110ms; }
+    }
+}
+
+component MenuChip inherits Rectangle {
+    in property <string> label;
+    in property <int> glyph: 0;
+    in property <bool> active: false;
+    callback clicked;
+
+    height: 34px;
+    border-radius: 10px;
+    background: root.active ? #ff4d7922 : #14141c;
+    border-width: 1px;
+    border-color: root.active ? #ff4d7955 : #ffffff10;
+    animate background { duration: 150ms; }
+    animate border-color { duration: 150ms; }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 12px;
+        spacing: 6px;
+        alignment: center;
+
+        Glyph {
+            kind: root.glyph;
+            tint: root.active ? #ff8fa8 : #9a9aab;
+            glyph-size: 14px;
+        }
+        Text {
+            text: root.label;
+            color: root.active ? #ffd7e0 : #c9c9d6;
+            font-size: 11px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
 component CoverCard inherits Rectangle {
     in property <Card> data;
     in property <length> card-w: 120px;
@@ -485,6 +757,150 @@ component ShelfGrid inherits Rectangle {
     }
 }
 
+component MangaRow inherits Rectangle {
+    in property <Card> data;
+    callback picked(string);
+
+    width: 100%;
+    height: 92px;
+    border-radius: 14px;
+    background: #12121a;
+    clip: true;
+
+    HorizontalLayout {
+        width: 100%;
+        height: 100%;
+        padding: 8px;
+        spacing: 12px;
+
+        Rectangle {
+            width: 54px;
+            height: 76px;
+            border-radius: 8px;
+            background: data.tint;
+            clip: true;
+
+            Image {
+                source: data.cover;
+                width: 100%;
+                height: 100%;
+                image-fit: cover;
+                opacity: data.loaded ? 1 : 0;
+                animate opacity { duration: 220ms; }
+            }
+
+            if data.badge != "" : Rectangle {
+                x: 3px;
+                y: 3px;
+                width: 30px;
+                height: 15px;
+                border-radius: 7px;
+                background: #ff4d79;
+
+                Text {
+                    text: data.badge;
+                    color: white;
+                    font-size: 8px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        VerticalLayout {
+            width: root.width - 110px;
+            vertical-stretch: 1;
+            padding-top: 8px;
+            spacing: 3px;
+
+            Text {
+                text: data.title;
+                color: #e9e9f2;
+                font-size: 13px;
+                font-weight: 600;
+                wrap: word-wrap;
+                max-lines: 2;
+                overflow: elide;
+            }
+            Text {
+                text: data.subtitle;
+                color: #7f7f92;
+                font-size: 10px;
+                wrap: no-wrap;
+                overflow: elide;
+            }
+            if data.progress != "" : Rectangle {
+                width: 52px;
+                height: 17px;
+                border-radius: 8px;
+                background: #ff4d7922;
+
+                Text {
+                    text: data.progress;
+                    color: #ff9db2;
+                    font-size: 9px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Text {
+            text: "›";
+            color: #4a4a5c;
+            font-size: 20px;
+            vertical-alignment: center;
+        }
+    }
+
+    press := TouchArea {
+        clicked => { root.picked(data.id); }
+    }
+}
+
+component ShelfList inherits Rectangle {
+    in property <[Card]> items;
+    in property <string> empty-glyph: "▢";
+    in property <string> empty-title: "Trống";
+    in property <string> empty-body: "";
+    callback picked(string);
+    callback near-end(length, length, length);
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    ScrollView {
+        width: 100%;
+        height: 100%;
+
+        changed content-y => {
+            root.near-end(-self.content-y, self.visible-height, self.content-height);
+        }
+
+        VerticalLayout {
+            width: root.width;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 4px;
+            padding-bottom: 24px;
+            spacing: 8px;
+
+            if root.items.length == 0 : EmptyState {
+                glyph: root.empty-glyph;
+                title: root.empty-title;
+                body: root.empty-body;
+            }
+
+            for item in root.items : MangaRow {
+                data: item;
+                picked(id) => { root.picked(id); }
+            }
+        }
+    }
+}
+
 // --------------------------------------------------------------------- window
 
 export component MainWindow inherits Window {
@@ -497,6 +913,15 @@ export component MainWindow inherits Window {
     in-out property <int> tab: 0;
     in-out property <string> update-status: "";
     in-out property <bool> updating: false;
+
+    in-out property <bool> browse-list: false;
+    in-out property <bool> browse-loading: false;
+    in-out property <bool> search-open: false;
+    in-out property <string> search-query: "";
+    in-out property <bool> filter-open: false;
+    in-out property <string> filter-query: "";
+    in-out property <int> feed: 0;
+    in-out property <string> active-filter: "";
 
     in-out property <bool> detail: false;
     in-out property <bool> reader: false;
@@ -559,6 +984,13 @@ export component MainWindow inherits Window {
     callback toggle-save-history(bool);
     callback clear-history();
     callback step-gallery(int);
+    callback toggle-browse-list();
+    callback search-submitted(string);
+    callback close-search();
+    callback feed-changed(int);
+    callback random-requested();
+    callback filter-apply(string);
+    callback filter-clear();
 
     title: "Yomu";
     width: 420px;
@@ -603,10 +1035,10 @@ export component MainWindow inherits Window {
 
         HorizontalLayout {
             padding-left: 16px;
-            padding-right: 16px;
-            padding-top: 14px;
-            padding-bottom: 8px;
-            spacing: 10px;
+            padding-right: 12px;
+            padding-top: 12px;
+            padding-bottom: 6px;
+            spacing: 8px;
 
             VerticalLayout {
                 spacing: 1px;
@@ -625,21 +1057,135 @@ export component MainWindow inherits Window {
                     font-size: 26px;
                     font-weight: 800;
                 }
-                if root.tab == 3 && root.update-status != "" : Text {
+                if root.tab == 0 && root.active-filter != "" : Text {
+                    text: "Đang lọc: \{root.active-filter}";
+                    color: #ff8fa8;
+                    font-size: 10px;
+                    overflow: elide;
+                }
+                if (root.tab == 0 || root.tab == 3) && root.update-status != "" : Text {
                     text: root.update-status;
                     color: #6f6f82;
                     font-size: 10px;
+                    overflow: elide;
                 }
             }
 
-            if root.tab == 0 : SmallButton {
-                text: "Tải lại";
-                clicked => { root.refresh-browse(); }
+            VerticalLayout {
+                alignment: center;
+                if root.tab == 0 : GlyphButton {
+                    glyph: 9;
+                    active: root.search-open;
+                    clicked => { root.search-open = true; }
+                }
             }
-            if root.tab == 3 : SmallButton {
-                text: root.updating ? "Đang kiểm tra" : "Kiểm tra";
-                active: root.updating;
-                clicked => { root.refresh-updates(); }
+
+            VerticalLayout {
+                alignment: center;
+                if root.tab != 4 : GlyphButton {
+                    glyph: root.browse-list ? 10 : 11;
+                    active: root.browse-list;
+                    clicked => { root.toggle-browse-list(); }
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                if root.tab == 3 : SmallButton {
+                    text: root.updating ? "Đang kiểm tra" : "Kiểm tra";
+                    active: root.updating;
+                    clicked => { root.refresh-updates(); }
+                }
+            }
+        }
+
+        if root.tab == 0 : Flickable {
+            height: 44px;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 2px;
+                padding-bottom: 8px;
+                spacing: 8px;
+
+                MenuChip {
+                    label: "Ngẫu nhiên";
+                    glyph: 5;
+                    clicked => { root.random-requested(); }
+                }
+                MenuChip {
+                    label: "Phổ biến";
+                    glyph: 6;
+                    active: root.feed == 0;
+                    clicked => { root.feed-changed(0); }
+                }
+                MenuChip {
+                    label: "Mới nhất";
+                    glyph: 7;
+                    active: root.feed == 1;
+                    clicked => { root.feed-changed(1); }
+                }
+                MenuChip {
+                    label: "Bộ lọc";
+                    glyph: 8;
+                    active: root.active-filter != "";
+                    clicked => {
+                        root.filter-query = root.active-filter;
+                        root.filter-open = true;
+                    }
+                }
+            }
+        }
+
+        if root.tab == 0 && root.search-open : HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-bottom: 8px;
+            spacing: 8px;
+
+            Rectangle {
+                height: 40px;
+                border-radius: 12px;
+                background: #16161f;
+                horizontal-stretch: 1;
+
+                init => { search-field.focus(); }
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 10px;
+                    spacing: 8px;
+
+                    Glyph {
+                        kind: 9;
+                        tint: #6f6f82;
+                        glyph-size: 16px;
+                    }
+                    search-field := TextInput {
+                        text <=> root.search-query;
+                        horizontal-stretch: 1;
+                        color: #e9e9f2;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        accepted => { root.search-submitted(root.search-query); }
+                    }
+                }
+
+                if root.search-query == "" : Text {
+                    x: 38px;
+                    y: 0;
+                    height: 100%;
+                    text: "Tìm truyện, thẻ, tác giả…";
+                    color: #5c5c6e;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+            }
+
+            SmallButton {
+                text: "Huỷ";
+                clicked => { root.close-search(); }
             }
         }
 
@@ -648,19 +1194,30 @@ export component MainWindow inherits Window {
             min-height: 0px;
             background: transparent;
 
-            if root.tab == 0 : ShelfGrid {
+            if root.tab == 0 && !root.browse-list : ShelfGrid {
                 items: root.browse;
                 card-w: root.card-w;
                 empty-glyph: "";
-                empty-title: "Đang tải";
-                empty-body: "Đang lấy danh sách từ nhentai.xxx";
+                empty-title: root.browse-loading ? "Đang tải" : "Không có truyện";
+                empty-body: root.browse-loading ? "Đang lấy danh sách từ nhentai.xxx" : "Thử từ khoá khác hoặc đổi mục ở trên.";
                 picked(id) => { root.picked(id); }
                 near-end(scroll, visible, total) => {
                     root.load-more(scroll, visible, total);
                 }
             }
 
-            if root.tab == 1 : ShelfGrid {
+            if root.tab == 0 && root.browse-list : ShelfList {
+                items: root.browse;
+                empty-glyph: "";
+                empty-title: root.browse-loading ? "Đang tải" : "Không có truyện";
+                empty-body: root.browse-loading ? "Đang lấy danh sách từ nhentai.xxx" : "Thử từ khoá khác hoặc đổi mục ở trên.";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => {
+                    root.load-more(scroll, visible, total);
+                }
+            }
+
+            if root.tab == 1 && !root.browse-list : ShelfGrid {
                 items: root.library;
                 card-w: root.card-w;
                 empty-glyph: "";
@@ -670,7 +1227,16 @@ export component MainWindow inherits Window {
                 near-end(scroll, visible, total) => { }
             }
 
-            if root.tab == 2 : ShelfGrid {
+            if root.tab == 1 && root.browse-list : ShelfList {
+                items: root.library;
+                empty-glyph: "";
+                empty-title: "Thư viện trống";
+                empty-body: "Mở một bộ truyện và bấm Lưu để thêm vào đây.";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => { }
+            }
+
+            if root.tab == 2 && !root.browse-list : ShelfGrid {
                 items: root.history;
                 card-w: root.card-w;
                 empty-glyph: "";
@@ -680,9 +1246,27 @@ export component MainWindow inherits Window {
                 near-end(scroll, visible, total) => { }
             }
 
-            if root.tab == 3 : ShelfGrid {
+            if root.tab == 2 && root.browse-list : ShelfList {
+                items: root.history;
+                empty-glyph: "";
+                empty-title: "Chưa đọc gì";
+                empty-body: "Lịch sử đọc sẽ xuất hiện ở đây.";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => { }
+            }
+
+            if root.tab == 3 && !root.browse-list : ShelfGrid {
                 items: root.updates;
                 card-w: root.card-w;
+                empty-glyph: "";
+                empty-title: "Chưa có cập nhật";
+                empty-body: "Thêm truyện vào thư viện rồi bấm Kiểm tra.";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => { }
+            }
+
+            if root.tab == 3 && root.browse-list : ShelfList {
+                items: root.updates;
                 empty-glyph: "";
                 empty-title: "Chưa có cập nhật";
                 empty-body: "Thêm truyện vào thư viện rồi bấm Kiểm tra.";
@@ -722,7 +1306,7 @@ export component MainWindow inherits Window {
                                 font-size: 13px;
                             }
                             Segmented {
-                                options: ["Dọc", "Ngang", "Ngang RTL"];
+                                options: ["Dọc", "Ngang", "Ngược"];
                                 index: root.settings-reader-mode;
                                 changed(i) => { root.set-reader-mode(i); }
                             }
@@ -825,7 +1409,7 @@ export component MainWindow inherits Window {
                                 font-weight: 600;
                             }
                             Text {
-                                text: "Rust engine · Slint UI · nhentai.xxx";
+                                text: "Engine Rust · giao diện Slint · nguồn nhentai.xxx";
                                 color: #6f6f82;
                                 font-size: 11px;
                             }
@@ -846,22 +1430,24 @@ export component MainWindow inherits Window {
         // dock
         Rectangle {
             height: 66px;
-            background: #101017;
+            background: #0e0e15;
 
             Rectangle {
                 y: 0;
                 width: 100%;
                 height: 1px;
-                background: #ffffff10;
+                background: #ffffff0e;
             }
 
+            // One pill slides between tabs; the icon and label ride above it.
             Rectangle {
-                x: (parent.width / 5) * root.tab;
-                y: 0;
-                width: parent.width / 5;
-                height: 2px;
-                background: #ff4d79;
-                animate x { duration: 220ms; easing: ease-out; }
+                x: (parent.width / 5) * root.tab + (parent.width / 5 - 46px) / 2;
+                y: 5px;
+                width: 46px;
+                height: 30px;
+                border-radius: 15px;
+                background: #ff4d791f;
+                animate x { duration: 260ms; easing: ease-out; }
             }
 
             HorizontalLayout {
@@ -875,26 +1461,24 @@ export component MainWindow inherits Window {
 
                     property <string> label: i == 0 ? "Khám phá" : i == 1 ? "Thư viện" : i == 2 ? "Lịch sử" : i == 3 ? "Cập nhật" : "Cài đặt";
 
-                    VerticalLayout {
-                        alignment: center;
-                        spacing: 2px;
+                    Glyph {
+                        x: (parent.width - 22px) / 2;
+                        y: 8px;
+                        kind: i;
+                        glyph-size: 22px;
+                        tint: root.tab == i ? #ff6b8e : #6f6f82;
+                        animate tint { duration: 180ms; }
+                    }
 
-                        Rectangle {
-                            width: root.tab == i ? 16px : 4px;
-                            height: 3px;
-                            border-radius: 2px;
-                            background: root.tab == i ? #ff4d79 : #ffffff14;
-                            animate width { duration: 200ms; easing: ease-out; }
-                            animate background { duration: 180ms; }
-                        }
-                        Text {
-                            text: dock-item.label;
-                            color: root.tab == i ? #ffffff : #6f6f82;
-                            font-size: 10px;
-                            font-weight: root.tab == i ? 700 : 500;
-                            horizontal-alignment: center;
-                            animate color { duration: 180ms; }
-                        }
+                    Text {
+                        y: 35px;
+                        width: parent.width;
+                        text: dock-item.label;
+                        color: root.tab == i ? #ffffff : #6f6f82;
+                        font-size: 9px;
+                        font-weight: root.tab == i ? 700 : 500;
+                        horizontal-alignment: center;
+                        animate color { duration: 180ms; }
                     }
 
                     TouchArea {
@@ -1518,7 +2102,7 @@ export component MainWindow inherits Window {
                         clicked => { root.set-reader-mode(1); }
                     }
                     SmallButton {
-                        text: "RTL";
+                        text: "Ngược";
                         active: root.reader-mode == 2;
                         clicked => { root.set-reader-mode(2); }
                     }
@@ -1539,6 +2123,159 @@ export component MainWindow inherits Window {
                 }
 
                 Rectangle { height: 6px; }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------- filter sheet
+
+    if root.filter-open && !root.detail && !root.reader : Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #000000b0;
+
+        TouchArea {
+            clicked => { root.filter-open = false; }
+        }
+
+        Rectangle {
+            y: parent.height - 392px;
+            width: 100%;
+            height: 392px;
+            border-radius: 22px;
+            background: #14141c;
+            drop-shadow-blur: 30px;
+            drop-shadow-color: #000000aa;
+
+            VerticalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 10px;
+                padding-bottom: 18px;
+                spacing: 10px;
+
+                HorizontalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 40px;
+                        height: 4px;
+                        border-radius: 2px;
+                        background: #2e2e3c;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px;
+
+                    Text {
+                        text: "Bộ lọc";
+                        color: white;
+                        font-size: 19px;
+                        font-weight: 700;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                    }
+                    GlyphButton {
+                        glyph: 12;
+                        glyph-size: 16px;
+                        clicked => { root.filter-open = false; }
+                    }
+                }
+
+                Text {
+                    text: "TỪ KHOÁ HOẶC THẺ";
+                    color: #7f7f92;
+                    font-size: 9px;
+                    font-weight: 700;
+                    letter-spacing: 1px;
+                    height: 14px;
+                }
+
+                Rectangle {
+                    height: 44px;
+                    border-radius: 12px;
+                    background: #0d0d13;
+
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 8px;
+
+                        Glyph {
+                            kind: 9;
+                            tint: #6f6f82;
+                            glyph-size: 16px;
+                        }
+                        TextInput {
+                            text <=> root.filter-query;
+                            horizontal-stretch: 1;
+                            color: #e9e9f2;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                            accepted => {
+                                root.filter-apply(root.filter-query);
+                                root.filter-open = false;
+                            }
+                        }
+                    }
+
+                    if root.filter-query == "" : Text {
+                        x: 38px;
+                        y: 0;
+                        height: 100%;
+                        text: "vd: thẻ hoặc từ khoá…";
+                        color: #5c5c6e;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Text {
+                    text: "THẺ NHANH";
+                    color: #7f7f92;
+                    font-size: 9px;
+                    font-weight: 700;
+                    letter-spacing: 1px;
+                    height: 14px;
+                }
+
+                Flickable {
+                    height: 34px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        for tag in ["big breasts", "sole female", "sole male", "full color", "nakadashi", "stockings", "blowjob", "schoolgirl", "milf", "ahegao"] : SmallButton {
+                            text: tag;
+                            clicked => {
+                                root.filter-query = root.filter-query + (root.filter-query == "" ? "" : " ") + tag;
+                            }
+                        }
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; }
+
+                HorizontalLayout {
+                    spacing: 10px;
+
+                    GhostButton {
+                        text: "Xoá lọc";
+                        width: 112px;
+                        clicked => {
+                            root.filter-clear();
+                            root.filter-open = false;
+                        }
+                    }
+                    PrimaryButton {
+                        text: "Áp dụng";
+                        horizontal-stretch: 1;
+                        clicked => {
+                            root.filter-apply(root.filter-query);
+                            root.filter-open = false;
+                        }
+                    }
+                }
             }
         }
     }

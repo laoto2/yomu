@@ -148,7 +148,10 @@ Kotlin; they cannot run in-process without a JVM.
 - [x] Library add/remove, history list, progress pills, resume.
 - [x] Updates check over saved titles with a "MỚI" badge.
 - [x] Dock with Khám phá / Thư viện / Lịch sử / Cập nhật / Cài đặt.
-- [ ] SQLite migration, categories, sort/filter.
+- [x] Browse menu: random, popular, latest, tag/keyword filter sheet.
+- [x] Inline search, grid/list shelves, persisted display mode.
+- [x] Full Vietnamese UI, vector dock icons with a sliding active pill.
+- [ ] SQLite migration, categories, advanced sort/filter.
 - [ ] Download queue, chapter cache, offline reader.
 
 ### P4 — updates, tracking, backup

@@ -11,6 +11,10 @@ pub trait Source: Send + Sync {
     fn name(&self) -> &'static str;
 
     async fn popular(&self, page: u32) -> Result<Vec<Manga>>;
+    /// Newest uploads, a separate feed from popular.
+    async fn latest(&self, page: u32) -> Result<Vec<Manga>>;
+    /// One gallery picked by the source.
+    async fn random(&self) -> Result<Manga>;
     async fn search(&self, query: &str, page: u32) -> Result<Vec<Manga>>;
 
     async fn details(&self, url: &str) -> Result<Manga>;

@@ -107,17 +107,22 @@ instead of a blank one.
 
 Reading controls follow Mihon: tap the centre for the overlay, tap the edges to
 page (vertical mode scrolls a viewport), drag the seek bar to jump, and switch
-between **Dọc** (seamless strip), **Ngang** (paged LTR) and **RTL** from the
-bottom bar. Paged mode has drag/snap, double-tap zoom with pan, and wheel
-support on desktop. The overlay also steps to the previous/next related
-gallery. Progress is written to the store every few seconds and on exit, so
-**Đọc tiếp** opens on the last page read.
+between **Dọc** (seamless strip), **Ngang** (paged LTR) and **Ngược** (paged
+RTL) from the bottom bar. Paged mode has drag/snap, double-tap zoom with pan,
+and wheel support on desktop. The overlay also steps to the previous/next
+related gallery. Progress is written to the store every few seconds and on
+exit, so **Đọc tiếp** opens on the last page read.
 
 The dock holds **Khám phá**, **Thư viện**, **Lịch sử**, **Cập nhật** and
-**Cài đặt**. Library and history cards show a page-progress pill; updates
+**Cài đặt**. Khám phá carries its own menu: **Ngẫu nhiên** opens a random
+gallery, **Phổ biến** and **Mới nhất** switch between the homepage feed and the
+site's "New Uploads" box, and **Bộ lọc** opens a tag/keyword sheet. The
+magnifier opens inline search; the grid icon toggles every shelf between covers
+and compact rows. Library and history cards show a page-progress pill; updates
 re-fetches each saved gallery and flags titles whose page count changed.
-Settings persist the default reading mode, page fit and history recording.
-State lives in `yomu.json` under the app's internal data directory.
+Settings persist the default reading mode, page fit, history recording and the
+grid/list choice. State lives in `yomu.json` under the app's internal data
+directory.
 
 The manifest metadata lives in `crates/app/Cargo.toml`.
 
@@ -130,11 +135,17 @@ that page and no network:
 $env:YOMU_TEST_PAGE="$PWD\page.png"; cargo run -p yomu-app
 ```
 
+`YOMU_TEST_DETAIL`, `YOMU_TEST_COVER`, `YOMU_TEST_LIST`, `YOMU_TEST_SEARCH` and
+`YOMU_TEST_FILTER` open the detail screen, set a cover, or open the list,
+search and filter layouts without touching the network.
+
 ## Sources
 
-`nhentai.xxx` is the first source. Related is the site's "More Like This"
-block plus a tag-search fill (two random content tags, capped at 20), deduped
-and never including the current gallery.
+`nhentai.xxx` is the first source. Popular reads the homepage box list, latest
+reads only the "New Uploads" box, random follows `/random/` to a gallery, and
+search maps to `/search/?key=`. Related is the site's "More Like This" block
+plus a tag-search fill (two random content tags, capped at 20), deduped and
+never including the current gallery.
 
 ## Legal
 

@@ -32,6 +32,8 @@ pub struct Settings {
     pub fit_mode: i32,
     pub save_history: bool,
     pub tab: i32,
+    /// Browse shelves render as compact rows instead of a cover grid.
+    pub list_mode: bool,
 }
 
 impl Default for Settings {
@@ -41,6 +43,7 @@ impl Default for Settings {
             fit_mode: 0,
             save_history: true,
             tab: 0,
+            list_mode: false,
         }
     }
 }

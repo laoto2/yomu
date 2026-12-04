@@ -93,18 +93,58 @@ fn push_unique(out: &mut Vec<Manga>, seen: &mut HashSet<String>, manga: Manga) {
     }
 }
 
-/// Popular / search / tag listing.
-pub fn parse_list(html: &str) -> Vec<Manga> {
-    let doc = Html::parse_document(html);
-    let items = sel(".galleries_box .gallery_item, .fav_item");
+fn collect_items<'a>(items: impl Iterator<Item = ElementRef<'a>>) -> Vec<Manga> {
     let mut out = Vec::new();
     let mut seen = HashSet::new();
-    for item in doc.select(&items) {
+    for item in items {
         if let Some(manga) = manga_from_item(&item) {
             push_unique(&mut out, &mut seen, manga);
         }
     }
     out
+}
+
+/// Popular / search / tag listing.
+pub fn parse_list(html: &str) -> Vec<Manga> {
+    let doc = Html::parse_document(html);
+    collect_items(doc.select(&sel(".galleries_box .gallery_item, .fav_item")))
+}
+
+/// One homepage section. The homepage carries two boxes: "Popular Now" and
+/// "New Uploads"; heading text identifies them, index is the fallback when the
+/// site changes wording.
+fn parse_home_box(html: &str, heading: &str, fallback: usize) -> Vec<Manga> {
+    let doc = Html::parse_document(html);
+    let boxes: Vec<_> = doc.select(&sel("div.content_box")).collect();
+    let chosen = boxes
+        .iter()
+        .find(|block| {
+            block
+                .select(&sel("h2"))
+                .next()
+                .map(|h| {
+                    h.text()
+                        .collect::<String>()
+                        .to_ascii_lowercase()
+                        .contains(heading)
+                })
+                .unwrap_or(false)
+        })
+        .or_else(|| boxes.get(fallback));
+    match chosen {
+        Some(block) => collect_items(block.select(&sel(".galleries_box .gallery_item, .fav_item"))),
+        None => Vec::new(),
+    }
+}
+
+/// "Popular Now" box from the homepage.
+pub fn parse_popular(html: &str) -> Vec<Manga> {
+    parse_home_box(html, "popular", 0)
+}
+
+/// "New Uploads" box from the homepage.
+pub fn parse_latest(html: &str) -> Vec<Manga> {
+    parse_home_box(html, "new upload", 1)
 }
 
 /// Gallery detail page: title, cover, tags, artist/group.
@@ -344,6 +384,22 @@ impl NhentaiXxx {
         response.text().await.context("reading response body")
     }
 
+    /// Same as [`get`](Self::get) but also reports where redirects landed.
+    async fn get_with_final_url(&self, url: &str) -> Result<(String, String)> {
+        let response = self
+            .client
+            .get(url)
+            .header("Accept", "text/html,application/xhtml+xml")
+            .send()
+            .await
+            .with_context(|| format!("GET {url}"))?
+            .error_for_status()
+            .with_context(|| format!("GET {url}"))?;
+        let final_url = response.url().to_string();
+        let body = response.text().await.context("reading response body")?;
+        Ok((final_url, body))
+    }
+
     fn gallery_url(&self, id: &str) -> String {
         format!("{}/g/{id}/", self.base)
     }
@@ -375,7 +431,29 @@ impl Source for NhentaiXxx {
         } else {
             format!("{}/?page={page}", self.base)
         };
+        // The homepage only carries five "Popular Now" entries. The full box
+        // list keeps the feed dense; those five stay first.
         Ok(parse_list(&self.get(&url).await?))
+    }
+
+    async fn latest(&self, page: u32) -> Result<Vec<Manga>> {
+        let url = if page <= 1 {
+            format!("{}/", self.base)
+        } else {
+            format!("{}/?page={page}", self.base)
+        };
+        Ok(parse_latest(&self.get(&url).await?))
+    }
+
+    async fn random(&self) -> Result<Manga> {
+        let url = format!("{}/random/", self.base);
+        let (final_url, html) = self.get_with_final_url(&url).await?;
+        let id = gallery_id(&final_url)
+            .ok_or_else(|| anyhow!("random did not land on a gallery: {final_url}"))?;
+        let mut manga = parse_details(&html)?;
+        manga.id = id.clone();
+        manga.url = self.gallery_url(&id);
+        Ok(manga)
     }
 
     async fn search(&self, query: &str, page: u32) -> Result<Vec<Manga>> {
@@ -447,5 +525,17 @@ mod tests {
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].id, "718181");
         assert_eq!(list[0].url, "https://nhentai.xxx/g/718181/");
+    }
+
+    #[test]
+    fn splits_home_sections() {
+        let html = include_str!("../tests/fixtures/home.html");
+        let popular = parse_popular(html);
+        let latest = parse_latest(html);
+        assert_eq!(popular.len(), 5);
+        assert_eq!(latest.len(), 25);
+        assert!(popular.iter().all(|m| latest.iter().all(|l| l.id != m.id)));
+        assert_eq!(popular[0].id, "718181");
+        assert_eq!(latest[0].id, "718848");
     }
 }
