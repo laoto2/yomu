@@ -929,6 +929,7 @@ fn open_gallery(ui: &MainWindow, id: String, keep_reader: bool, ctx: &Ctx) {
     ui.set_page_label("".into());
     ui.set_detail(!keep_reader);
     ui.set_reader(keep_reader);
+    ui.set_reader_end(false);
     ui.set_overlay(false);
     ui.set_zoom(1.0);
     ui.set_pan_x(0.0);
@@ -1312,6 +1313,11 @@ pub fn build() -> MainWindow {
         ui.set_detail(true);
     }
 
+    if std::env::var("YOMU_TEST_READER_END").is_ok() {
+        ui.set_reader(true);
+        ui.set_reader_end(true);
+    }
+
     if std::env::var("YOMU_TEST_LIST").is_ok() {
         ui.set_browse_list(true);
     }
@@ -1345,6 +1351,7 @@ pub fn build() -> MainWindow {
             if let Some(ui) = weak.upgrade() {
                 if ui.get_reader() {
                     ui.set_reader(false);
+                    ui.set_reader_end(false);
                     ui.set_detail(true);
                     ui.set_overlay(false);
                 } else {
@@ -1590,6 +1597,16 @@ pub fn build() -> MainWindow {
         ui.on_step_gallery(move |delta| {
             if let Some(ui) = weak.upgrade() {
                 step_gallery(&ui, delta, &ctx);
+            }
+        });
+    }
+
+    {
+        let weak = ui.as_weak();
+        let ctx = ctx.clone();
+        ui.on_related_picked(move |id| {
+            if let Some(ui) = weak.upgrade() {
+                open_gallery(&ui, id.to_string(), true, &ctx);
             }
         });
     }

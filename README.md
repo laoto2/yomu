@@ -110,8 +110,10 @@ page (vertical mode scrolls a viewport), drag the seek bar to jump, and switch
 between **Dọc** (seamless strip), **Ngang** (paged LTR) and **Ngược** (paged
 RTL) from the bottom bar. Paged mode has drag/snap, double-tap zoom with pan,
 and wheel support on desktop. The overlay also steps to the previous/next
-related gallery. Progress is written to the store every few seconds and on
-exit, so **Đọc tiếp** opens on the last page read.
+related gallery. Past the last page the reader opens a **Hết chương** screen
+with the related strip, **Đọc lại**, **Chi tiết** and **Truyện tiếp theo**.
+Progress is written to the store every few seconds and on exit, so **Đọc tiếp**
+opens on the last page read.
 
 The dock holds **Khám phá**, **Thư viện**, **Lịch sử**, **Cập nhật** and
 **Cài đặt**. Khám phá carries its own menu: **Ngẫu nhiên** opens a random

@@ -132,6 +132,7 @@ Kotlin; they cannot run in-process without a JVM.
       decode, compressed-byte prefetch, bounded concurrency and retry.
 - [x] Related strip at the end of the reader, horizontally scrollable, with
       tap-through to the related gallery.
+- [x] End-of-chapter screen with related strip, replay, detail and next title.
 - Deliverable: signed debug APK + desktop demo.
 
 ### P2 — reader polish (done)
