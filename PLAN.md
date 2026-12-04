@@ -134,17 +134,22 @@ Kotlin; they cannot run in-process without a JVM.
       tap-through to the related gallery.
 - Deliverable: signed debug APK + desktop demo.
 
-### P2 — reader polish
+### P2 — reader polish (done)
 
-- Paged/RTL modes, zoom, double-tap, edge nav.
-- Preload/cache policy, memory budget, error/retry UI.
-- Reader settings (mode, direction, background, tap zones).
+- [x] Seamless vertical strip, paged LTR and RTL, tap zones, edge nav.
+- [x] Seek bar, page counter, prev/next page, prev/next related gallery.
+- [x] Double-tap zoom with pan, wheel scroll on desktop.
+- [x] Windowed decode, byte prefetch, bounded concurrency, retry, eviction.
+- [x] Reader settings (default mode, fit) persisted in the store.
 
-### P3 — library and downloads
+### P3 — library, history, updates (done, downloads next)
 
-- SQLite schema: manga, chapters, categories, history, downloads.
-- Favourites, categories, sort/filter, history.
-- Download queue, chapter cache, offline reader.
+- [x] JSON store: library, history, settings, page progress.
+- [x] Library add/remove, history list, progress pills, resume.
+- [x] Updates check over saved titles with a "MỚI" badge.
+- [x] Dock with Khám phá / Thư viện / Lịch sử / Cập nhật / Cài đặt.
+- [ ] SQLite migration, categories, sort/filter.
+- [ ] Download queue, chapter cache, offline reader.
 
 ### P4 — updates, tracking, backup
 

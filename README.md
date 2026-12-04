@@ -4,12 +4,12 @@ A manga reader written in Rust, inspired by Mihon's UX but built as a native
 Rust app: Slint for the interface, one Rust engine for sources, library and
 reader. No JVM, no WebView, no extension APK runtime.
 
-> Status: `v0.1`. Live nhentai.xxx browse, covers, details and related titles
-> feed the Slint UI; the reader joins pages edge-to-edge into one continuous
-> strip, warms compressed page bytes in the background and decodes a window
-> around the viewport. The debug APK runs on MuMu (Android 12, x86_64); the
-> release APK is the one to use for reading. Library, search UI and downloads
-> are next.
+> Status: `v0.2`. Live nhentai.xxx browse with infinite scroll, details, related
+> titles and a full reader: seamless vertical strip, paged LTR/RTL, tap zones,
+> seek bar, double-tap zoom and next/prev gallery. The dock ships Library,
+> History, Updates and Settings backed by a small JSON store, and reading
+> resumes where it stopped. The release APK runs on MuMu (Android 12, x86_64).
+> Search and downloads are next.
 
 ## Why
 
@@ -103,8 +103,21 @@ eight at a time, retries transient failures, and evicts pages that fall behind.
 Slot height follows each page's real aspect ratio, so spreads and cover pages
 join with no gaps. A low-priority background task warms the compressed bytes
 for the rest of the chapter, which makes a fast scroll land on a decoded page
-instead of a blank one. Related cards show their title below the cover, never
-on top of the art.
+instead of a blank one.
+
+Reading controls follow Mihon: tap the centre for the overlay, tap the edges to
+page (vertical mode scrolls a viewport), drag the seek bar to jump, and switch
+between **Dọc** (seamless strip), **Ngang** (paged LTR) and **RTL** from the
+bottom bar. Paged mode has drag/snap, double-tap zoom with pan, and wheel
+support on desktop. The overlay also steps to the previous/next related
+gallery. Progress is written to the store every few seconds and on exit, so
+**Đọc tiếp** opens on the last page read.
+
+The dock holds **Khám phá**, **Thư viện**, **Lịch sử**, **Cập nhật** and
+**Cài đặt**. Library and history cards show a page-progress pill; updates
+re-fetches each saved gallery and flags titles whose page count changed.
+Settings persist the default reading mode, page fit and history recording.
+State lives in `yomu.json` under the app's internal data directory.
 
 The manifest metadata lives in `crates/app/Cargo.toml`.
 

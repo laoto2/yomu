@@ -1,4 +1,4 @@
-import { Button, ScrollView } from "std-widgets.slint";
+import { ScrollView } from "std-widgets.slint";
 
 export struct Card {
     id: string,
@@ -6,55 +6,326 @@ export struct Card {
     subtitle: string,
     tint: color,
     cover: image,
+    badge: string,
+    progress: string,
+    loaded: bool,
 }
 
-component MangaRow inherits Rectangle {
-    in property <Card> card;
-    callback picked(string);
+// ---------------------------------------------------------------- primitives
 
-    height: 96px;
+component IconButton inherits Rectangle {
+    in property <string> glyph;
+    in property <bool> active: false;
+    callback clicked;
+
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
-    background: #191922;
+    background: active ? #ff4d7926 : #ffffff0d;
+
+    Text {
+        text: root.glyph;
+        color: root.active ? #ff4d79 : #e9e9f2;
+        font-size: 17px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: 12px;
+        background: #ffffff;
+        opacity: ta.pressed ? 0.10 : 0;
+        animate opacity { duration: 110ms; }
+    }
+}
+
+component PrimaryButton inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+
+    height: 46px;
+    border-radius: 13px;
+    background: #ff4d79;
+
+    Text {
+        text: root.text;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: 13px;
+        background: #000000;
+        opacity: ta.pressed ? 0.16 : 0;
+        animate opacity { duration: 110ms; }
+    }
+}
+
+component GhostButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> active: false;
+    callback clicked;
+
+    height: 46px;
+    border-radius: 13px;
+    background: active ? #ff4d7922 : #ffffff0a;
+    border-width: 1px;
+    border-color: active ? #ff4d7966 : #ffffff14;
+
+    Text {
+        text: root.text;
+        color: root.active ? #ff8fa8 : #d8d8e4;
+        font-size: 13px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-radius: 13px;
+        background: #ffffff;
+        opacity: ta.pressed ? 0.08 : 0;
+        animate opacity { duration: 110ms; }
+    }
+}
+
+component SmallButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> active: false;
+    callback clicked;
+
+    height: 30px;
+    border-radius: 9px;
+    background: active ? #ff4d79 : #ffffff12;
+    animate background { duration: 140ms; }
 
     HorizontalLayout {
-        padding: 8px;
-        spacing: 12px;
+        padding-left: 12px;
+        padding-right: 12px;
+        alignment: center;
 
-        Rectangle {
-            width: 60px;
-            border-radius: 8px;
-            background: card.tint;
-            clip: true;
-
-            Image {
-                source: card.cover;
-                width: 60px;
-                height: 80px;
-                image-fit: cover;
-            }
-        }
-
-        VerticalLayout {
-            alignment: center;
-            spacing: 4px;
-
-            Text {
-                text: card.title;
-                color: white;
-                font-size: 15px;
-                wrap: word-wrap;
-            }
-            Text {
-                text: card.subtitle;
-                color: #9a9aab;
-                font-size: 12px;
-                wrap: word-wrap;
-            }
+        Text {
+            text: root.text;
+            color: root.active ? white : #b6b6c6;
+            font-size: 11px;
+            font-weight: 600;
+            vertical-alignment: center;
         }
     }
 
     TouchArea {
-        clicked => { root.picked(card.id); }
+        clicked => { root.clicked(); }
+    }
+}
+
+component Segmented inherits Rectangle {
+    in property <[string]> options;
+    in property <int> index;
+    callback changed(int);
+
+    height: 38px;
+    border-radius: 11px;
+    background: #16161f;
+
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 3px;
+
+        for i in root.options.length : Rectangle {
+            border-radius: 8px;
+            background: root.index == i ? #ff4d79 : transparent;
+            animate background { duration: 150ms; }
+            horizontal-stretch: 1;
+
+            Text {
+                text: root.options[i];
+                color: root.index == i ? white : #9a9aab;
+                font-size: 11px;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            TouchArea {
+                clicked => { root.changed(i); }
+            }
+        }
+    }
+}
+
+component Switch inherits Rectangle {
+    in property <bool> checked;
+    callback toggled(bool);
+
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: root.checked ? #ff4d79 : #2a2a36;
+    animate background { duration: 160ms; }
+
+    Rectangle {
+        x: root.checked ? parent.width - 22px : 4px;
+        y: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: white;
+        animate x { duration: 160ms; easing: ease-out; }
+    }
+
+    TouchArea {
+        clicked => { root.toggled(!root.checked); }
+    }
+}
+
+component SeekBar inherits Rectangle {
+    in property <float> value: 0;
+    callback seeked(float);
+
+    height: 26px;
+    background: transparent;
+
+    Rectangle {
+        y: 11px;
+        width: 100%;
+        height: 4px;
+        border-radius: 2px;
+        background: #ffffff2e;
+    }
+
+    Rectangle {
+        y: 11px;
+        width: parent.width * root.value;
+        height: 4px;
+        border-radius: 2px;
+        background: #ff4d79;
+    }
+
+    Rectangle {
+        x: (parent.width - 14px) * root.value;
+        y: 6px;
+        width: 14px;
+        height: 14px;
+        border-radius: 7px;
+        background: white;
+    }
+
+    TouchArea {
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down || e.kind == PointerEventKind.move) {
+                root.seeked(min(max(self.mouse-x * 1.0 / root.width, 0.0), 1.0));
+            }
+        }
+    }
+}
+
+component CoverCard inherits Rectangle {
+    in property <Card> data;
+    in property <length> card-w: 120px;
+    callback picked(string);
+
+    width: card-w;
+    height: card-w * 1.42 + 38px;
+    background: transparent;
+
+    VerticalLayout {
+        spacing: 6px;
+
+        Rectangle {
+            width: parent.width;
+            height: card-w * 1.42;
+            border-radius: 10px;
+            background: data.tint;
+            clip: true;
+
+            Image {
+                source: data.cover;
+                width: 100%;
+                height: 100%;
+                image-fit: cover;
+                opacity: data.loaded ? 1 : 0;
+                animate opacity { duration: 240ms; easing: ease-out; }
+            }
+
+            if data.badge != "" : Rectangle {
+                x: 6px;
+                y: 6px;
+                height: 18px;
+                width: 38px;
+                border-radius: 9px;
+                background: #ff4d79;
+
+                Text {
+                    text: data.badge;
+                    color: white;
+                    font-size: 9px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            if data.progress != "" : Rectangle {
+                x: 6px;
+                y: parent.height - 24px;
+                height: 18px;
+                width: 54px;
+                border-radius: 9px;
+                background: #000000b8;
+
+                Text {
+                    text: data.progress;
+                    color: #ffffff;
+                    font-size: 9px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                width: 100%;
+                height: 100%;
+                background: #000000;
+                opacity: press.pressed ? 0.22 : 0;
+                animate opacity { duration: 120ms; }
+            }
+        }
+
+        Text {
+            width: parent.width;
+            height: 32px;
+            text: data.title;
+            color: #e9e9f2;
+            font-size: 11px;
+            wrap: word-wrap;
+            max-lines: 2;
+            overflow: elide;
+        }
+    }
+
+    press := TouchArea {
+        clicked => { root.picked(data.id); }
     }
 }
 
@@ -64,9 +335,8 @@ component RelatedCard inherits Rectangle {
     callback picked(string);
 
     width: card-w;
-    height: card-w * 1.42 + 34px;
+    height: card-w * 1.42 + 32px;
     background: transparent;
-    clip: true;
 
     VerticalLayout {
         spacing: 4px;
@@ -83,12 +353,14 @@ component RelatedCard inherits Rectangle {
                 width: 100%;
                 height: 100%;
                 image-fit: cover;
+                opacity: data.loaded ? 1 : 0;
+                animate opacity { duration: 220ms; }
             }
         }
 
         Text {
             width: parent.width;
-            height: 26px;
+            height: 24px;
             text: data.title;
             color: #b9b9c8;
             font-size: 10px;
@@ -103,232 +375,1170 @@ component RelatedCard inherits Rectangle {
     }
 }
 
+component Chip inherits Rectangle {
+    in property <string> text;
+
+    height: 26px;
+    border-radius: 8px;
+    background: #ffffff10;
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        alignment: center;
+
+        Text {
+            text: root.text;
+            color: #b6b6c6;
+            font-size: 10px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component EmptyState inherits Rectangle {
+    in property <string> glyph;
+    in property <string> title;
+    in property <string> body;
+
+    height: 340px;
+    background: transparent;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 10px;
+
+        if root.glyph != "" : Text {
+            text: root.glyph;
+            color: #2f2f3d;
+            font-size: 56px;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: root.title;
+            color: #d8d8e4;
+            font-size: 15px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: root.body;
+            color: #6f6f82;
+            font-size: 12px;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+component ShelfGrid inherits Rectangle {
+    in property <[Card]> items;
+    in property <length> card-w: 120px;
+    in property <string> empty-glyph: "▢";
+    in property <string> empty-title: "Trống";
+    in property <string> empty-body: "";
+    callback picked(string);
+    callback near-end(length, length, length);
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+
+    ScrollView {
+        width: 100%;
+        height: 100%;
+
+        changed content-y => {
+            root.near-end(-self.content-y, self.visible-height, self.content-height);
+        }
+
+        VerticalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 4px;
+            padding-bottom: 24px;
+            spacing: 12px;
+
+            if root.items.length == 0 : EmptyState {
+                glyph: root.empty-glyph;
+                title: root.empty-title;
+                body: root.empty-body;
+            }
+
+            for row in (root.items.length + 2) / 3 : HorizontalLayout {
+                spacing: 10px;
+
+                for col in 3 : Rectangle {
+                    width: root.card-w;
+                    height: root.card-w * 1.42 + 38px;
+                    background: transparent;
+
+                    if row * 3 + col < root.items.length : CoverCard {
+                        data: root.items[row * 3 + col];
+                        card-w: root.card-w;
+                        width: root.card-w;
+                        height: root.card-w * 1.42 + 38px;
+                        picked(id) => { root.picked(id); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --------------------------------------------------------------------- window
+
 export component MainWindow inherits Window {
     in-out property <[Card]> browse;
+    in-out property <[Card]> library;
+    in-out property <[Card]> history;
+    in-out property <[Card]> updates;
     in-out property <[Card]> related;
-    in-out property <bool> detail;
-    in-out property <bool> reader;
+
+    in-out property <int> tab: 0;
+    in-out property <string> update-status: "";
+    in-out property <bool> updating: false;
+
+    in-out property <bool> detail: false;
+    in-out property <bool> reader: false;
+    in-out property <bool> overlay: false;
+
     in-out property <string> selected-title;
+    in-out property <string> selected-author;
     in-out property <string> selected-subtitle;
-    in-out property <string> page-label;
+    in-out property <string> selected-description;
     in-out property <image> selected-cover;
+    in-out property <[string]> selected-tags;
+    in-out property <bool> in-library: false;
+    in-out property <bool> has-progress: false;
+
+    in-out property <string> page-label;
     in-out property <[image]> page-images;
     in-out property <[bool]> page-loaded;
     in-out property <[string]> page-urls;
     in-out property <[float]> page-aspects;
+    in-out property <[float]> page-offsets;
     in-out property <int> page-count: 0;
+    in-out property <int> page: 0;
     in-out property <bool> pages-ready: false;
     in-out property <length> page-height: self.width * 1.414;
+    in-out property <length> content-height: 0px;
+    in-out property <length> scroll-y: 0px;
+    in-out property <length> reader-width: 0px;
+
+    in-out property <int> reader-mode: 0;
+    in-out property <int> fit-mode: 0;
+    in-out property <float> zoom: 1.0;
+    in-out property <length> pan-x: 0px;
+    in-out property <length> pan-y: 0px;
+    in-out property <length> drag-x: 0px;
+
+    in-out property <bool> save-history: true;
+
+    in-out property <int> settings-reader-mode: 0;
+    in-out property <int> settings-fit-mode: 0;
+
+    in-out property <length> drag-start: 0px;
+    in-out property <length> drag-last: 0px;
+    in-out property <length> drag-last-y: 0px;
+    in-out property <length> drag-moved: 0px;
+    in-out property <bool> dragging: false;
 
     callback picked(string);
     callback back();
     callback read();
-    callback ensure-pages(float, float, float);
+    callback ensure-pages(length, length, length);
+    callback relayout();
+    callback scroll-to-page(int);
+    callback tab-changed(int);
+    callback toggle-library();
+    callback load-more(length, length, length);
+    callback refresh-browse();
+    callback refresh-updates();
+    callback set-reader-mode(int);
+    callback set-fit(int);
+    callback toggle-save-history(bool);
+    callback clear-history();
+    callback step-gallery(int);
 
     title: "Yomu";
     width: 420px;
-    height: 860px;
-    background: #0e0e12;
+    height: 720px;
+    background: #0b0b10;
 
-    if !detail && !reader : VerticalLayout {
-        padding: 16px;
-        spacing: 10px;
+    changed width => {
+        root.reader-width = self.width;
+        root.relayout();
+    }
 
-        Text {
-            text: "Yomu";
-            color: white;
-            font-size: 30px;
-            font-weight: 700;
+    changed scroll-y => {
+        if (root.reader && root.reader-mode == 0) {
+            root.ensure-pages(self.scroll-y, self.height, self.width);
         }
-        Text {
-            text: "nhentai.xxx · rust engine";
-            color: #8b8b9a;
-            font-size: 12px;
-        }
+    }
 
-        ScrollView {
-            VerticalLayout {
-                spacing: 8px;
-                for card in browse : MangaRow {
-                    card: card;
-                    picked(id) => { root.picked(id); }
-                }
+    changed page => {
+        if (root.reader && root.reader-mode != 0 && root.page-count > 0 && root.page < root.page-offsets.length) {
+            root.ensure-pages(root.page-offsets[root.page] * 1px, self.height, self.width);
+        }
+    }
+
+    scroll-to-page(idx) => {
+        if (root.page-count > 0) {
+            root.page = min(max(idx, 0), root.page-count - 1);
+            if (root.reader-mode == 0) {
+                root.scroll-y = root.page-offsets[root.page] * 1px;
             }
         }
     }
 
-    if detail && !reader : VerticalLayout {
-        padding: 16px;
-        spacing: 10px;
+    property <string> tab-title: root.tab == 0 ? "Khám phá" : root.tab == 1 ? "Thư viện" : root.tab == 2 ? "Lịch sử" : root.tab == 3 ? "Cập nhật" : "Cài đặt";
+    property <length> card-w: (self.width - 52px) / 3;
+
+    // ------------------------------------------------------------- main shell
+
+    if !detail && !reader : VerticalLayout {
+        width: 100%;
+        height: 100%;
+        spacing: 0;
 
         HorizontalLayout {
-            spacing: 8px;
-            Button {
-                text: "←";
-                clicked => { root.back(); }
-            }
-            Text {
-                text: selected-title;
-                color: white;
-                font-size: 18px;
-                vertical-alignment: center;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 14px;
+            padding-bottom: 8px;
+            spacing: 10px;
+
+            VerticalLayout {
+                spacing: 1px;
                 horizontal-stretch: 1;
-                wrap: word-wrap;
+
+                Text {
+                    text: "YOMU";
+                    color: #ff4d79;
+                    font-size: 9px;
+                    font-weight: 800;
+                    letter-spacing: 3px;
+                }
+                Text {
+                    text: root.tab-title;
+                    color: white;
+                    font-size: 26px;
+                    font-weight: 800;
+                }
+                if root.tab == 3 && root.update-status != "" : Text {
+                    text: root.update-status;
+                    color: #6f6f82;
+                    font-size: 10px;
+                }
+            }
+
+            if root.tab == 0 : SmallButton {
+                text: "Tải lại";
+                clicked => { root.refresh-browse(); }
+            }
+            if root.tab == 3 : SmallButton {
+                text: root.updating ? "Đang kiểm tra" : "Kiểm tra";
+                active: root.updating;
+                clicked => { root.refresh-updates(); }
             }
         }
 
         Rectangle {
-            height: 220px;
-            border-radius: 14px;
-            background: #24243a;
-            clip: true;
+            vertical-stretch: 1;
+            min-height: 0px;
+            background: transparent;
 
-            Image {
-                source: selected-cover;
+            if root.tab == 0 : ShelfGrid {
+                items: root.browse;
+                card-w: root.card-w;
+                empty-glyph: "";
+                empty-title: "Đang tải";
+                empty-body: "Đang lấy danh sách từ nhentai.xxx";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => {
+                    root.load-more(scroll, visible, total);
+                }
+            }
+
+            if root.tab == 1 : ShelfGrid {
+                items: root.library;
+                card-w: root.card-w;
+                empty-glyph: "";
+                empty-title: "Thư viện trống";
+                empty-body: "Mở một bộ truyện và bấm Lưu để thêm vào đây.";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => { }
+            }
+
+            if root.tab == 2 : ShelfGrid {
+                items: root.history;
+                card-w: root.card-w;
+                empty-glyph: "";
+                empty-title: "Chưa đọc gì";
+                empty-body: "Lịch sử đọc sẽ xuất hiện ở đây.";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => { }
+            }
+
+            if root.tab == 3 : ShelfGrid {
+                items: root.updates;
+                card-w: root.card-w;
+                empty-glyph: "";
+                empty-title: "Chưa có cập nhật";
+                empty-body: "Thêm truyện vào thư viện rồi bấm Kiểm tra.";
+                picked(id) => { root.picked(id); }
+                near-end(scroll, visible, total) => { }
+            }
+
+            if root.tab == 4 : ScrollView {
                 width: 100%;
                 height: 100%;
-                image-fit: cover;
-            }
-        }
 
-        Text {
-            text: selected-subtitle;
-            color: #a0a0b0;
-            font-size: 12px;
-            wrap: word-wrap;
-        }
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 14px;
 
-        Text {
-            text: page-label;
-            color: #8b8b9a;
-            font-size: 12px;
-        }
+                    Text {
+                        text: "Đọc truyện";
+                        color: #7f7f92;
+                        font-size: 10px;
+                        font-weight: 700;
+                        letter-spacing: 1px;
+                        height: 14px;
+                    }
 
-        Button {
-            text: "Read";
-            clicked => { root.read(); }
-        }
+                    Rectangle {
+                        height: 82px;
+                        border-radius: 14px;
+                        background: #14141c;
 
-        Text {
-            text: "Related";
-            color: white;
-            font-size: 18px;
-            font-weight: 600;
-        }
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 8px;
 
-        Flickable {
-            height: 160px;
-
-            HorizontalLayout {
-                spacing: 8px;
-                for card in related : RelatedCard {
-                    data: card;
-                    picked(id) => { root.picked(id); }
-                }
-            }
-        }
-
-        Rectangle { vertical-stretch: 1; }
-    }
-
-    if reader : VerticalLayout {
-        spacing: 0;
-
-        HorizontalLayout {
-            padding-left: 8px;
-            padding-right: 8px;
-            padding-top: 8px;
-            padding-bottom: 6px;
-            spacing: 8px;
-            Button {
-                text: "←";
-                clicked => { root.reader = false; }
-            }
-            VerticalLayout {
-                alignment: center;
-                horizontal-stretch: 1;
-
-                Text {
-                    text: selected-title;
-                    color: white;
-                    font-size: 13px;
-                    wrap: word-wrap;
-                }
-                Text {
-                    text: page-label;
-                    color: #8b8b9a;
-                    font-size: 10px;
-                }
-            }
-        }
-
-        ScrollView {
-            changed content-y => {
-                root.ensure-pages(-self.content-y / 1px, self.visible-height / 1px, root.width / 1px);
-            }
-
-            VerticalLayout {
-                spacing: 0;
-
-                if !pages-ready : VerticalLayout {
-                    spacing: 0;
-                    for i in 6 : Rectangle {
-                        width: root.width;
-                        height: root.page-height;
-                        background: #16161f;
-
-                        Text {
-                            text: "page";
-                            color: #6f6f82;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
+                            Text {
+                                text: "Chế độ đọc mặc định";
+                                color: #e9e9f2;
+                                font-size: 13px;
+                            }
+                            Segmented {
+                                options: ["Dọc", "Ngang", "Ngang RTL"];
+                                index: root.settings-reader-mode;
+                                changed(i) => { root.set-reader-mode(i); }
+                            }
                         }
                     }
+
+                    Rectangle {
+                        height: 76px;
+                        border-radius: 14px;
+                        background: #14141c;
+
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 8px;
+
+                            Text {
+                                text: "Cỡ trang (chế độ ngang)";
+                                color: #e9e9f2;
+                                font-size: 13px;
+                            }
+                            Segmented {
+                                options: ["Vừa chiều rộng", "Vừa màn hình"];
+                                index: root.settings-fit-mode;
+                                changed(i) => { root.set-fit(i); }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 58px;
+                        border-radius: 14px;
+                        background: #14141c;
+
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+                            spacing: 12px;
+
+                            VerticalLayout {
+                                vertical-stretch: 1;
+                                alignment: center;
+                                spacing: 2px;
+
+                                Text {
+                                    text: "Lưu lịch sử đọc";
+                                    color: #e9e9f2;
+                                    font-size: 13px;
+                                }
+                                Text {
+                                    text: "Tự động ghi lại trang đang đọc";
+                                    color: #6f6f82;
+                                    font-size: 10px;
+                                }
+                            }
+
+                            Switch {
+                                checked: root.save-history;
+                                toggled(v) => { root.toggle-save-history(v); }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 58px;
+                        border-radius: 14px;
+                        background: #14141c;
+
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+
+                            Text {
+                                text: "Xoá lịch sử đọc";
+                                color: #ff8fa8;
+                                font-size: 13px;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+
+                            SmallButton {
+                                text: "Xoá";
+                                clicked => { root.clear-history(); }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 92px;
+                        border-radius: 14px;
+                        background: #14141c;
+
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 4px;
+
+                            Text {
+                                text: "Yomu 0.1";
+                                color: #e9e9f2;
+                                font-size: 13px;
+                                font-weight: 600;
+                            }
+                            Text {
+                                text: "Rust engine · Slint UI · nhentai.xxx";
+                                color: #6f6f82;
+                                font-size: 11px;
+                            }
+                            Text {
+                                text: root.update-status;
+                                color: #8b8b9a;
+                                font-size: 10px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    Rectangle { height: 20px; }
+                }
+            }
+        }
+
+        // dock
+        Rectangle {
+            height: 66px;
+            background: #101017;
+
+            Rectangle {
+                y: 0;
+                width: 100%;
+                height: 1px;
+                background: #ffffff10;
+            }
+
+            Rectangle {
+                x: (parent.width / 5) * root.tab;
+                y: 0;
+                width: parent.width / 5;
+                height: 2px;
+                background: #ff4d79;
+                animate x { duration: 220ms; easing: ease-out; }
+            }
+
+            HorizontalLayout {
+                width: 100%;
+                height: 100%;
+
+                for i in 5 : dock-item := Rectangle {
+                    width: parent.width / 5;
+                    height: parent.height;
+                    background: transparent;
+
+                    property <string> label: i == 0 ? "Khám phá" : i == 1 ? "Thư viện" : i == 2 ? "Lịch sử" : i == 3 ? "Cập nhật" : "Cài đặt";
+
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+
+                        Rectangle {
+                            width: root.tab == i ? 16px : 4px;
+                            height: 3px;
+                            border-radius: 2px;
+                            background: root.tab == i ? #ff4d79 : #ffffff14;
+                            animate width { duration: 200ms; easing: ease-out; }
+                            animate background { duration: 180ms; }
+                        }
+                        Text {
+                            text: dock-item.label;
+                            color: root.tab == i ? #ffffff : #6f6f82;
+                            font-size: 10px;
+                            font-weight: root.tab == i ? 700 : 500;
+                            horizontal-alignment: center;
+                            animate color { duration: 180ms; }
+                        }
+                    }
+
+                    TouchArea {
+                        clicked => { root.tab-changed(i); }
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ detail
+
+    if detail && !reader : Rectangle {
+        background: #0b0b10;
+
+        VerticalLayout {
+            spacing: 0;
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                padding-top: 8px;
+                padding-bottom: 4px;
+                spacing: 8px;
+
+                IconButton {
+                    glyph: "<";
+                    clicked => { root.back(); }
                 }
 
-                if pages-ready : VerticalLayout {
+                Text {
+                    text: "Chi tiết";
+                    color: #8b8b9a;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+
+                SmallButton {
+                    text: root.in-library ? "Đã lưu" : "Lưu";
+                    active: root.in-library;
+                    clicked => { root.toggle-library(); }
+                }
+            }
+
+            ScrollView {
+                VerticalLayout {
                     spacing: 0;
-                    for i in root.page-count : Rectangle {
-                        width: root.width;
-                        height: max(1px, root.width * root.page-aspects[i]);
-                        background: #000000;
+
+                    // hero
+                    Rectangle {
+                        height: 268px;
                         clip: true;
 
                         Image {
-                            source: root.page-images[i];
-                            width: parent.width;
-                            height: parent.height;
-                            image-fit: fill;
+                            source: root.selected-cover;
+                            width: 100%;
+                            height: 100%;
+                            image-fit: cover;
+                            opacity: 0.42;
+                        }
+
+                        Rectangle {
+                            width: 100%;
+                            height: 100%;
+                            background: @linear-gradient(180deg, #0b0b1088 0%, #0b0b10f2 78%, #0b0b10 100%);
+                        }
+
+                        HorizontalLayout {
+                            padding: 16px;
+                            spacing: 14px;
+                            alignment: end;
+
+                            Rectangle {
+                                width: 106px;
+                                height: 152px;
+                                border-radius: 10px;
+                                background: #24243a;
+                                clip: true;
+                                drop-shadow-blur: 18px;
+                                drop-shadow-color: #00000099;
+                                drop-shadow-offset-y: 6px;
+
+                                Image {
+                                    source: root.selected-cover;
+                                    width: 100%;
+                                    height: 100%;
+                                    image-fit: cover;
+                                }
+                            }
+
+                            VerticalLayout {
+                                alignment: end;
+                                spacing: 6px;
+                                horizontal-stretch: 1;
+
+                                Text {
+                                    text: root.selected-title;
+                                    color: white;
+                                    font-size: 19px;
+                                    font-weight: 700;
+                                    wrap: word-wrap;
+                                    max-lines: 4;
+                                    overflow: elide;
+                                }
+
+                                Text {
+                                    text: root.selected-author;
+                                    color: #b9b9c8;
+                                    font-size: 12px;
+                                    wrap: word-wrap;
+                                }
+
+                                Text {
+                                    text: root.page-label;
+                                    color: #ff8fa8;
+                                    font-size: 11px;
+                                    font-weight: 600;
+                                }
+                            }
                         }
                     }
-                }
 
-                VerticalLayout {
-                    padding: 12px;
-                    spacing: 8px;
+                    // actions
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-top: 14px;
+                        spacing: 10px;
 
-                    Text {
-                        text: "Related";
-                        color: white;
-                        font-size: 20px;
-                        font-weight: 600;
+                        PrimaryButton {
+                            text: root.has-progress ? "Đọc tiếp" : "Đọc ngay";
+                            horizontal-stretch: 1;
+                            clicked => { root.read(); }
+                        }
+
+                        GhostButton {
+                            text: root.in-library ? "Đã lưu" : "Lưu";
+                            active: root.in-library;
+                            width: 92px;
+                            clicked => { root.toggle-library(); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-top: 12px;
+
+                        Text {
+                            text: root.selected-subtitle;
+                            color: #8b8b9a;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                        }
+                    }
+
+                    if root.selected-description != "" : HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-top: 10px;
+
+                        Text {
+                            text: root.selected-description;
+                            color: #a8a8b8;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                            max-lines: 6;
+                            overflow: elide;
+                        }
+                    }
+
+                    if root.selected-tags.length > 0 : Flickable {
+                        height: 46px;
+
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            padding-top: 10px;
+                            spacing: 6px;
+
+                            for tag in root.selected-tags : Chip {
+                                text: tag;
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-top: 18px;
+                        padding-bottom: 8px;
+
+                        Text {
+                            text: "Cùng thể loại";
+                            color: white;
+                            font-size: 17px;
+                            font-weight: 700;
+                            horizontal-stretch: 1;
+                        }
                     }
 
                     Flickable {
                         height: 166px;
 
                         HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
                             spacing: 8px;
-                            for card in related : RelatedCard {
+
+                            for card in root.related : RelatedCard {
                                 data: card;
-                                card-w: 90px;
+                                card-w: 92px;
                                 picked(id) => { root.picked(id); }
+                            }
+                        }
+                    }
+
+                    Rectangle { height: 28px; }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ reader
+
+    reader-root := Rectangle {
+        visible: root.reader;
+        background: #000000;
+        clip: true;
+
+        property <int> safe-page: min(root.page, max(0, root.page-count - 1));
+        property <bool> rtl: root.reader-mode == 2;
+        property <length> max-scroll: max(0px, root.content-height - self.height);
+        property <length> paged-w: self.width * root.zoom;
+        property <length> paged-h: root.fit-mode == 0 ? self.paged-w * (root.page-aspects.length > 0 ? root.page-aspects[self.safe-page] : 1.414) : self.height * root.zoom;
+        property <length> max-pan-x: max(0px, (self.paged-w - self.width) / 2);
+        property <length> max-pan-y: max(0px, (self.paged-h - self.height) / 2);
+        property <length> view-y: root.scroll-y;
+        property <length> slide-x: root.drag-x;
+
+        animate view-y {
+            duration: root.dragging ? 0ms : 340ms;
+            easing: ease-out;
+        }
+
+        animate slide-x {
+            duration: root.dragging ? 0ms : 180ms;
+            easing: ease-out;
+        }
+
+        // vertical continuous
+        if root.reader-mode == 0 : Rectangle {
+            width: 100%;
+            height: 100%;
+            clip: true;
+
+            Rectangle {
+                y: -reader-root.view-y;
+                width: parent.width;
+                height: max(parent.height, root.content-height);
+                background: #000000;
+
+                for i in root.page-count : Rectangle {
+                    y: root.page-offsets[i] * 1px;
+                    width: parent.width;
+                    height: max(1px, parent.width * root.page-aspects[i]);
+                    background: #000000;
+                    clip: true;
+
+                    Image {
+                        source: root.page-images[i];
+                        width: 100%;
+                        height: 100%;
+                        image-fit: fill;
+                    }
+                }
+            }
+
+            if !root.pages-ready : Rectangle {
+                width: 100%;
+                height: 100%;
+
+                Text {
+                    text: "Đang tải trang…";
+                    color: #6f6f82;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            vta := TouchArea {
+                width: 100%;
+                height: 100%;
+
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        root.scroll-y = reader-root.view-y;
+                        root.drag-start = vta.mouse-y;
+                        root.drag-last = vta.mouse-y;
+                        root.drag-moved = 0px;
+                        root.dragging = true;
+                    } else if (e.kind == PointerEventKind.move) {
+                        if (root.dragging) {
+                            root.scroll-y = min(max(root.scroll-y - (vta.mouse-y - root.drag-last), 0px), reader-root.max-scroll);
+                            root.drag-moved += abs(vta.mouse-y - root.drag-last);
+                            root.drag-last = vta.mouse-y;
+                        }
+                    } else if (e.kind == PointerEventKind.up) {
+                        root.dragging = false;
+                        if (root.drag-moved < 12px) {
+                            if (root.overlay) {
+                                root.overlay = false;
+                            } else if (vta.mouse-x < reader-root.width * 0.3) {
+                                root.scroll-y = min(max(root.scroll-y - reader-root.height * 0.82, 0px), reader-root.max-scroll);
+                            } else if (vta.mouse-x > reader-root.width * 0.7) {
+                                root.scroll-y = min(max(root.scroll-y + reader-root.height * 0.82, 0px), reader-root.max-scroll);
+                            } else {
+                                root.overlay = true;
+                            }
+                        } else {
+                            root.scroll-y = min(max(root.scroll-y - (root.drag-last - root.drag-start) * 0.35, 0px), reader-root.max-scroll);
+                        }
+                    } else {
+                        root.dragging = false;
+                    }
+                }
+
+                scroll-event(e) => {
+                    root.scroll-y = min(max(root.scroll-y - e.delta-y, 0px), reader-root.max-scroll);
+                    return accept;
+                }
+            }
+        }
+
+        // paged
+        if root.reader-mode != 0 : Rectangle {
+            width: 100%;
+            height: 100%;
+            clip: true;
+
+            if root.page-count > 0 : Rectangle {
+                width: 100%;
+                height: 100%;
+
+                property <length> base-x: (reader-root.width - reader-root.paged-w) / 2 + root.pan-x + reader-root.slide-x;
+                property <length> base-y: (reader-root.height - reader-root.paged-h) / 2 + root.pan-y;
+
+                if reader-root.safe-page > 0 : Image {
+                    source: root.page-images[reader-root.safe-page - 1];
+                    x: base-x + (reader-root.rtl ? reader-root.width : -reader-root.width);
+                    y: base-y;
+                    width: reader-root.paged-w;
+                    height: reader-root.paged-h;
+                    image-fit: fill;
+                }
+
+                if reader-root.safe-page + 1 < root.page-count : Image {
+                    source: root.page-images[reader-root.safe-page + 1];
+                    x: base-x + (reader-root.rtl ? -reader-root.width : reader-root.width);
+                    y: base-y;
+                    width: reader-root.paged-w;
+                    height: reader-root.paged-h;
+                    image-fit: fill;
+                }
+
+                Image {
+                    source: root.page-images[reader-root.safe-page];
+                    x: base-x;
+                    y: base-y;
+                    width: reader-root.paged-w;
+                    height: reader-root.paged-h;
+                    image-fit: fill;
+                }
+            }
+
+            if !root.pages-ready : Rectangle {
+                width: 100%;
+                height: 100%;
+
+                Text {
+                    text: "Đang tải trang…";
+                    color: #6f6f82;
+                    font-size: 13px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            pta := TouchArea {
+                width: 100%;
+                height: 100%;
+
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        root.drag-start = pta.mouse-x;
+                        root.drag-last = pta.mouse-x;
+                        root.drag-last-y = pta.mouse-y;
+                        root.drag-moved = 0px;
+                        root.dragging = true;
+                    } else if (e.kind == PointerEventKind.move) {
+                        if (root.dragging && root.zoom > 1.01) {
+                            root.pan-x = min(max(root.pan-x + (pta.mouse-x - root.drag-last), -reader-root.max-pan-x), reader-root.max-pan-x);
+                            root.pan-y = min(max(root.pan-y + (pta.mouse-y - root.drag-last-y), -reader-root.max-pan-y), reader-root.max-pan-y);
+                            root.drag-moved += abs(pta.mouse-x - root.drag-last) + abs(pta.mouse-y - root.drag-last-y);
+                            root.drag-last = pta.mouse-x;
+                            root.drag-last-y = pta.mouse-y;
+                        } else if (root.dragging) {
+                            root.drag-x = pta.mouse-x - root.drag-start;
+                            root.drag-moved += abs(pta.mouse-x - root.drag-last);
+                            root.drag-last = pta.mouse-x;
+                        }
+                    } else if (e.kind == PointerEventKind.up) {
+                        root.dragging = false;
+                        if (root.zoom > 1.01) {
+                            root.drag-x = 0px;
+                        } else if (root.drag-moved < 12px) {
+                            if (root.overlay) {
+                                root.overlay = false;
+                            } else if (pta.mouse-x < reader-root.width * 0.3) {
+                                if (reader-root.rtl) {
+                                    if (root.page < root.page-count - 1) { root.page += 1; }
+                                } else if (root.page > 0) {
+                                    root.page -= 1;
+                                }
+                                root.zoom = 1.0;
+                                root.pan-x = 0px;
+                            } else if (pta.mouse-x > reader-root.width * 0.7) {
+                                if (reader-root.rtl) {
+                                    if (root.page > 0) { root.page -= 1; }
+                                } else if (root.page < root.page-count - 1) {
+                                    root.page += 1;
+                                }
+                                root.zoom = 1.0;
+                                root.pan-x = 0px;
+                            } else {
+                                root.overlay = true;
+                            }
+                            root.drag-x = 0px;
+                        } else {
+                            if (reader-root.rtl) {
+                                if (root.drag-x > reader-root.width * 0.2 && root.page < root.page-count - 1) {
+                                    root.page += 1;
+                                } else if (root.drag-x < -reader-root.width * 0.2 && root.page > 0) {
+                                    root.page -= 1;
+                                }
+                            } else {
+                                if (root.drag-x < -reader-root.width * 0.2 && root.page < root.page-count - 1) {
+                                    root.page += 1;
+                                } else if (root.drag-x > reader-root.width * 0.2 && root.page > 0) {
+                                    root.page -= 1;
+                                }
+                            }
+                            root.drag-x = 0px;
+                        }
+                    } else {
+                        root.dragging = false;
+                        root.drag-x = 0px;
+                    }
+                }
+
+                double-clicked => {
+                    if (root.zoom > 1.01) {
+                        root.zoom = 1.0;
+                        root.pan-x = 0px;
+                        root.pan-y = 0px;
+                    } else {
+                        root.zoom = 2.2;
+                    }
+                }
+
+                scroll-event(e) => {
+                    if (e.delta-y > 0) {
+                        if (root.page < root.page-count - 1) { root.page += 1; }
+                    } else if (e.delta-y < 0) {
+                        if (root.page > 0) { root.page -= 1; }
+                    }
+                    return accept;
+                }
+            }
+        }
+
+        // overlay
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            visible: root.overlay || self.opacity > 0.01;
+            opacity: root.overlay ? 1 : 0;
+            animate opacity { duration: 170ms; easing: ease-out; }
+
+            // tapping empty overlay space closes it; controls sit above this
+            TouchArea {
+                width: 100%;
+                height: 100%;
+                clicked => { root.overlay = false; }
+            }
+
+            Rectangle {
+                y: 0;
+                width: 100%;
+                height: 86px;
+                background: #000000d9;
+            }
+
+            Rectangle {
+                y: 86px;
+                width: 100%;
+                height: 54px;
+                background: @linear-gradient(180deg, #000000d9 0%, #00000000 100%);
+            }
+
+            Rectangle {
+                y: parent.height - 178px;
+                width: 100%;
+                height: 178px;
+                background: #000000e6;
+            }
+
+            Rectangle {
+                y: parent.height - 218px;
+                width: 100%;
+                height: 40px;
+                background: @linear-gradient(0deg, #000000e6 0%, #00000000 100%);
+            }
+
+            // top bar
+            HorizontalLayout {
+                x: 0;
+                y: 8px;
+                width: parent.width;
+                height: 48px;
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 8px;
+
+                IconButton {
+                    glyph: "<";
+                    clicked => { root.back(); }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 1px;
+
+                    Text {
+                        text: root.selected-title;
+                        color: white;
+                        font-size: 12px;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                        max-lines: 1;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: "\{root.page + 1} / \{root.page-count}";
+                        color: #b9b9c8;
+                        font-size: 10px;
+                    }
+                }
+            }
+
+            // bottom controls
+            VerticalLayout {
+                y: parent.height - 178px;
+                height: 178px;
+                width: parent.width;
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 12px;
+                padding-bottom: 14px;
+                spacing: 8px;
+                alignment: end;
+
+                SeekBar {
+                    value: root.page-count > 1 ? root.page * 1.0 / (root.page-count - 1) : 0.0;
+                    seeked(v) => {
+                        if (root.page-count > 1) {
+                            root.page = round(v * (root.page-count - 1));
+                            if (root.reader-mode == 0) {
+                                root.scroll-y = root.page-offsets[root.page] * 1px;
                             }
                         }
                     }
                 }
 
-                Rectangle { height: 16px; }
+                HorizontalLayout {
+                    spacing: 6px;
+
+                    SmallButton {
+                        text: "Trang trước";
+                        clicked => {
+                            if (root.page > 0) { root.page -= 1; }
+                            root.zoom = 1.0;
+                            root.pan-x = 0px;
+                            if (root.reader-mode == 0 && root.page < root.page-offsets.length) { root.scroll-y = root.page-offsets[root.page] * 1px; }
+                        }
+                    }
+
+                    SmallButton {
+                        text: "Trang sau";
+                        clicked => {
+                            if (root.page < root.page-count - 1) { root.page += 1; }
+                            root.zoom = 1.0;
+                            root.pan-x = 0px;
+                            if (root.reader-mode == 0 && root.page < root.page-offsets.length) { root.scroll-y = root.page-offsets[root.page] * 1px; }
+                        }
+                    }
+
+                    Rectangle { horizontal-stretch: 1; }
+
+                    SmallButton {
+                        text: "Dọc";
+                        active: root.reader-mode == 0;
+                        clicked => { root.set-reader-mode(0); }
+                    }
+                    SmallButton {
+                        text: "Ngang";
+                        active: root.reader-mode == 1;
+                        clicked => { root.set-reader-mode(1); }
+                    }
+                    SmallButton {
+                        text: "RTL";
+                        active: root.reader-mode == 2;
+                        clicked => { root.set-reader-mode(2); }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+
+                    SmallButton {
+                        text: "‹ Truyện trước";
+                        clicked => { root.step-gallery(-1); }
+                    }
+                    SmallButton {
+                        text: "Truyện sau ›";
+                        clicked => { root.step-gallery(1); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+
+                Rectangle { height: 6px; }
             }
         }
     }

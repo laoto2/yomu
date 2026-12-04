@@ -6758,6 +6758,8 @@ dependencies = [
  "futures",
  "image",
  "reqwest",
+ "serde",
+ "serde_json",
  "slint",
  "slint-build",
  "tokio",
