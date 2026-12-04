@@ -5,10 +5,11 @@ Rust app: Slint for the interface, one Rust engine for sources, library and
 reader. No JVM, no WebView, no extension APK runtime.
 
 > Status: `v0.1`. Live nhentai.xxx browse, covers, details and related titles
-> feed the Slint UI; the reader decodes real pages in a window around the
-> viewport and ends with the horizontally scrollable related strip. The debug
-> APK runs on MuMu (Android 12, x86_64). Library, search UI and downloads are
-> next.
+> feed the Slint UI; the reader joins pages edge-to-edge into one continuous
+> strip, warms compressed page bytes in the background and decodes a window
+> around the viewport. The debug APK runs on MuMu (Android 12, x86_64); the
+> release APK is the one to use for reading. Library, search UI and downloads
+> are next.
 
 ## Why
 
@@ -84,16 +85,26 @@ Slint targets Android through `cargo-apk2` and NDK r30+:
 rustup target add aarch64-linux-android x86_64-linux-android
 cargo install cargo-apk2
 ./scripts/build-android.ps1
+./scripts/build-android.ps1 -Release
 ```
 
 The script finds the SDK/NDK, clears a dead local proxy for Skia's binary
-fetch, and writes `target/debug/apk/yomu.apk`. Install it on a running MuMu
-instance with `adb install -r`, or use the MuMu MCP tools.
+fetch, and writes the APK under `target/<profile>/apk/`. Debug is fine for
+layout work; **use `-Release` for the reader** — WebP decode and layout are
+several times faster. For local release tests the script signs with the Android
+debug key; set `CARGO_APK_RELEASE_KEYSTORE` and
+`CARGO_APK_RELEASE_KEYSTORE_PASSWORD` to sign with your own key.
+
+Install it on a running MuMu instance with `adb install -r`, or use the MuMu
+MCP tools.
 
 The reader keeps a window of decoded pages around the viewport, fetches at most
-four at a time, retries transient failures, and evicts pages that fall behind.
+eight at a time, retries transient failures, and evicts pages that fall behind.
 Slot height follows each page's real aspect ratio, so spreads and cover pages
-do not leave fixed-height holes.
+join with no gaps. A low-priority background task warms the compressed bytes
+for the rest of the chapter, which makes a fast scroll land on a decoded page
+instead of a blank one. Related cards show their title below the cover, never
+on top of the art.
 
 The manifest metadata lives in `crates/app/Cargo.toml`.
 

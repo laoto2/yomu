@@ -6,7 +6,7 @@
 //! Slint's `Image` is not `Send`, so worker threads move `RawImage` bytes and
 //! the UI thread builds the `Image` inside `invoke_from_event_loop`.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -24,14 +24,15 @@ const BASE_URL: &str = "https://nhentai.xxx";
 const USER_AGENT: &str =
     "Mozilla/5.0 (Linux; Android 12; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
 const COVER_MAX: (u32, u32) = (420, 630);
-const READER_MAX: (u32, u32) = (1080, 1920);
+const READER_MAX: (u32, u32) = (960, 1700);
 const RELATED_LIMIT: usize = 10;
 const INITIAL_PAGES: usize = 4;
 const CACHE_MARGIN: usize = 6;
 const DEFAULT_ASPECT: f32 = 1.414;
-const PAGE_GAP: f32 = 4.0;
-const MIN_SLOT_HEIGHT: f32 = 120.0;
-const PAGE_CONCURRENCY: usize = 4;
+const PAGE_GAP: f32 = 0.0;
+const MIN_SLOT_HEIGHT: f32 = 1.0;
+const PAGE_CONCURRENCY: usize = 8;
+const PREFETCH_AHEAD: usize = 6;
 
 /// Latest reader window, packed as `(start << 32) | end`. Page tasks that no
 /// longer sit in the window drop out before spending a request.
@@ -95,7 +96,10 @@ fn http() -> &'static reqwest::Client {
     CLIENT.get_or_init(|| {
         reqwest::Client::builder()
             .user_agent(USER_AGENT)
-            .timeout(Duration::from_secs(25))
+            .timeout(Duration::from_secs(20))
+            .connect_timeout(Duration::from_secs(8))
+            .pool_max_idle_per_host(8)
+            .tcp_nodelay(true)
             .build()
             .expect("http client")
     })
@@ -173,12 +177,72 @@ fn decode_rgba(bytes: &[u8], max: (u32, u32)) -> Option<RawImage> {
     })
 }
 
+async fn bytes_for(url: &str) -> Option<Arc<Vec<u8>>> {
+    if let Some(bytes) = cache_get(url) {
+        return Some(bytes);
+    }
+    let bytes = Arc::new(fetch_bytes(url).await?);
+    cache_put(url, bytes.clone());
+    Some(bytes)
+}
+
+fn byte_cache() -> &'static Mutex<HashMap<String, Arc<Vec<u8>>>> {
+    static CACHE: OnceLock<Mutex<HashMap<String, Arc<Vec<u8>>>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn cache_get(url: &str) -> Option<Arc<Vec<u8>>> {
+    byte_cache()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(url)
+        .cloned()
+}
+
+fn cache_put(url: &str, bytes: Arc<Vec<u8>>) {
+    let mut cache = byte_cache()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    // One gallery is ~65 pages; clear rather than grow without bound when the
+    // user hops between related titles.
+    if cache.len() >= 160 {
+        cache.clear();
+    }
+    cache.insert(url.to_string(), bytes);
+}
+
+async fn decode_blocking(bytes: Arc<Vec<u8>>, max: (u32, u32)) -> Option<RawImage> {
+    tokio::task::spawn_blocking(move || decode_rgba(bytes.as_slice(), max))
+        .await
+        .ok()?
+}
+
 async fn load_cover(url: &str) -> Option<RawImage> {
-    decode_rgba(&fetch_bytes(url).await?, COVER_MAX)
+    decode_blocking(bytes_for(url).await?, COVER_MAX).await
 }
 
 async fn load_reader_page(url: &str) -> Option<RawImage> {
-    decode_rgba(&fetch_bytes(url).await?, READER_MAX)
+    decode_blocking(bytes_for(url).await?, READER_MAX).await
+}
+
+/// Warm the compressed-page cache in the background. The reader then only
+/// pays for decode, not a round trip, when the user reaches these pages.
+fn spawn_page_prefetch(urls: Vec<String>, generation: Arc<AtomicU64>, gen: u64) {
+    runtime().spawn(async move {
+        tokio::time::sleep(Duration::from_millis(1200)).await;
+        for url in urls {
+            if generation.load(Ordering::SeqCst) != gen {
+                break;
+            }
+            if cache_get(&url).is_some() {
+                continue;
+            }
+            if let Some(bytes) = fetch_bytes(&url).await {
+                cache_put(&url, Arc::new(bytes));
+            }
+            tokio::time::sleep(Duration::from_millis(40)).await;
+        }
+    });
 }
 
 async fn load_reader_page_retry(url: &str) -> Option<RawImage> {
@@ -212,15 +276,16 @@ fn page_window(
     content_y: f32,
     visible_height: f32,
     slot_width: f32,
-) -> (usize, usize) {
+) -> (usize, usize, usize) {
     let aspects = ui.get_page_aspects();
     let count = aspects.row_count();
     if count == 0 || slot_width <= 0.0 {
-        return (0, 0);
+        return (0, 0, 0);
     }
 
     let mut offset = 0.0f32;
     let mut first = 0usize;
+    let mut visible_start = 0usize;
     let mut last = count;
     let mut found_first = false;
     for idx in 0..count {
@@ -230,6 +295,7 @@ fn page_window(
             .clamp(0.25, 4.0);
         let height = (slot_width * aspect).max(MIN_SLOT_HEIGHT) + PAGE_GAP;
         if !found_first && offset + height > content_y {
+            visible_start = idx;
             first = idx.saturating_sub(2);
             found_first = true;
         }
@@ -239,7 +305,8 @@ fn page_window(
         }
         offset += height;
     }
-    (first, last)
+    last = (last + PREFETCH_AHEAD).min(count);
+    (first, visible_start, last)
 }
 
 /// Fetch the page range around the viewport, evict what is far behind, and
@@ -249,6 +316,7 @@ fn request_pages(
     inflight: &Arc<Mutex<HashSet<usize>>>,
     generation: &Arc<AtomicU64>,
     start: usize,
+    visible_start: usize,
     end: usize,
 ) {
     let images = ui.get_page_images();
@@ -261,6 +329,7 @@ fn request_pages(
     if end <= start {
         return;
     }
+    let visible_start = visible_start.clamp(start, end);
 
     let loaded = ui.get_page_loaded();
     let urls = ui.get_page_urls();
@@ -277,7 +346,7 @@ fn request_pages(
     }
 
     let gen = generation.load(Ordering::SeqCst);
-    for idx in start..end {
+    for idx in (visible_start..end).chain(start..visible_start) {
         if loaded.row_data(idx).unwrap_or(false) {
             continue;
         }
@@ -350,6 +419,10 @@ fn spawn_detail(
     gen: u64,
 ) {
     runtime().spawn(async move {
+        byte_cache()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clear();
         let Ok(source) = NhentaiXxx::new() else {
             return;
         };
@@ -417,6 +490,7 @@ fn spawn_detail(
         );
         let label = format!("{} pages", pages.len());
         let count = page_urls.len();
+        let prefetch_urls = page_urls.clone();
 
         let inflight_for_ui = inflight.clone();
         let generation_for_ui = generation.clone();
@@ -472,9 +546,17 @@ fn spawn_detail(
 
             ui.set_pages_ready(true);
             if ui.get_reader() {
-                request_pages(&ui, &inflight_for_ui, &generation_for_ui, 0, INITIAL_PAGES);
+                request_pages(
+                    &ui,
+                    &inflight_for_ui,
+                    &generation_for_ui,
+                    0,
+                    0,
+                    INITIAL_PAGES,
+                );
             }
         });
+        spawn_page_prefetch(prefetch_urls, generation, gen);
     });
 }
 
@@ -612,7 +694,7 @@ pub fn build() -> MainWindow {
         ui.on_read(move || {
             if let Some(ui) = weak.upgrade() {
                 ui.set_reader(true);
-                request_pages(&ui, &inflight, &generation, 0, INITIAL_PAGES);
+                request_pages(&ui, &inflight, &generation, 0, 0, INITIAL_PAGES);
             }
         });
     }
@@ -628,8 +710,8 @@ pub fn build() -> MainWindow {
             if !ui.get_reader() || slot_width <= 1.0 {
                 return;
             }
-            let (first, last) = page_window(&ui, content_y, visible_height, slot_width);
-            request_pages(&ui, &inflight, &generation, first, last);
+            let (first, visible, last) = page_window(&ui, content_y, visible_height, slot_width);
+            request_pages(&ui, &inflight, &generation, first, visible, last);
         });
     }
 

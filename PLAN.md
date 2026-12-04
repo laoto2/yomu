@@ -128,8 +128,8 @@ Kotlin; they cannot run in-process without a JVM.
 - [x] Slint browse, detail and related screens wired to `yomu-core` fixtures.
 - [x] Detail meta from the real parser: artist, tag count, 65 pages.
 - [x] Live popular listing and cover loading from nhentai.xxx.
-- [x] Reader with real page images, aspect-correct slots, windowed decode,
-      bounded concurrency and retry.
+- [x] Reader with real page images, aspect-correct seamless slots, windowed
+      decode, compressed-byte prefetch, bounded concurrency and retry.
 - [x] Related strip at the end of the reader, horizontally scrollable, with
       tap-through to the related gallery.
 - Deliverable: signed debug APK + desktop demo.

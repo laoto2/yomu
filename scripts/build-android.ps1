@@ -1,5 +1,10 @@
-# Build the Yomu debug APK for an x86_64 emulator (MuMu, Android Studio AVD).
+# Build the Yomu APK for an x86_64 emulator (MuMu, Android Studio AVD).
 # Requires: Rust, cargo-apk2, Android SDK + NDK r30.
+#
+#   .\scripts\build-android.ps1            # debug
+#   .\scripts\build-android.ps1 -Release   # optimized (much faster reader)
+param([switch]$Release)
+
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -25,18 +30,32 @@ $env:http_proxy = ""
 $env:https_proxy = ""
 $env:NO_PROXY = "*"
 
+$cargoArgs = @("apk2", "build", "--target", "x86_64-linux-android", "--lib")
+$profile = "debug"
+if ($Release) {
+    $profile = "release"
+    $cargoArgs += "--release"
+    # Local testing only: sign with the debug key unless a release key is set.
+    if (-not $env:CARGO_APK_RELEASE_KEYSTORE) {
+        $env:CARGO_APK_RELEASE_KEYSTORE = "$env:USERPROFILE\.android\debug.keystore"
+    }
+    if (-not $env:CARGO_APK_RELEASE_KEYSTORE_PASSWORD) {
+        $env:CARGO_APK_RELEASE_KEYSTORE_PASSWORD = "android"
+    }
+}
+
 Push-Location "$root\crates\app"
 $previous = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 try {
-    cargo apk2 build --target x86_64-linux-android --lib
+    cargo @cargoArgs
     if ($LASTEXITCODE -ne 0) { throw "cargo apk2 failed with exit code $LASTEXITCODE" }
 } finally {
     $ErrorActionPreference = $previous
     Pop-Location
 }
 
-$apk = Get-ChildItem "$root\target\debug\apk" -Filter "*.apk" -ErrorAction SilentlyContinue |
+$apk = Get-ChildItem "$root\target\$profile\apk" -Filter "*.apk" -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 1
 if ($apk) { Write-Host "APK: $($apk.FullName)" }
