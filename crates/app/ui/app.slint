@@ -1036,7 +1036,7 @@ export component MainWindow inherits Window {
         HorizontalLayout {
             padding-left: 16px;
             padding-right: 12px;
-            padding-top: 12px;
+            padding-top: 12px + root.safe-area-insets.top;
             padding-bottom: 6px;
             spacing: 8px;
 
@@ -1429,7 +1429,7 @@ export component MainWindow inherits Window {
 
         // dock
         Rectangle {
-            height: 66px;
+            height: 66px + root.safe-area-insets.bottom;
             background: #0e0e15;
 
             Rectangle {
@@ -1500,7 +1500,7 @@ export component MainWindow inherits Window {
             HorizontalLayout {
                 padding-left: 12px;
                 padding-right: 12px;
-                padding-top: 8px;
+                padding-top: 8px + root.safe-area-insets.top;
                 padding-bottom: 4px;
                 spacing: 8px;
 
@@ -2139,9 +2139,9 @@ export component MainWindow inherits Window {
         }
 
         Rectangle {
-            y: parent.height - 344px;
+            y: parent.height - 344px - root.safe-area-insets.bottom;
             width: 100%;
-            height: 344px;
+            height: 344px + root.safe-area-insets.bottom;
             border-radius: 22px;
             background: #14141c;
             drop-shadow-blur: 30px;
@@ -2151,7 +2151,7 @@ export component MainWindow inherits Window {
                 padding-left: 20px;
                 padding-right: 20px;
                 padding-top: 10px;
-                padding-bottom: 18px;
+                padding-bottom: 18px + root.safe-area-insets.bottom;
                 spacing: 10px;
 
                 HorizontalLayout {
