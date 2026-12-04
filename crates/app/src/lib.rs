@@ -706,33 +706,21 @@ fn spawn_detail(id: String, weak: slint::Weak<MainWindow>, ctx: Ctx, gen: u64, r
         let Some(chapter) = chapters.into_iter().next() else {
             return;
         };
-        let Ok(pages) = source.pages(&chapter).await else {
+        // The cover and the page list do not depend on each other; the detail
+        // screen should not wait for the slower one twice.
+        let (pages, cover) = tokio::join!(source.pages(&chapter), async {
+            match manga.cover.as_deref() {
+                Some(url) => load_cover_shared(url).await,
+                None => None,
+            }
+        });
+        let Ok(pages) = pages else {
             return;
         };
-        let related = source.related(&manga).await.unwrap_or_default();
         if ctx.generation.load(Ordering::SeqCst) != gen {
             return;
         }
 
-        let cover = match manga.cover.as_deref() {
-            Some(url) => load_cover_shared(url).await,
-            None => None,
-        };
-        let related_covers =
-            futures::future::join_all(related.iter().take(RELATED_LIMIT).map(|item| async move {
-                match item.cover.as_deref() {
-                    Some(url) => load_cover_shared(url).await,
-                    None => None,
-                }
-            }))
-            .await;
-
-        let related_cards: Vec<CardData> = related
-            .iter()
-            .take(RELATED_LIMIT)
-            .zip(related_covers)
-            .map(|(manga, cover)| CardData::from_manga(manga).with_cover(cover))
-            .collect();
         let page_urls: Vec<String> = pages.iter().map(|page| page.image_url.clone()).collect();
         let prefetch_urls = page_urls.clone();
         let page_count = page_urls.len();
@@ -784,11 +772,12 @@ fn spawn_detail(id: String, weak: slint::Weak<MainWindow>, ctx: Ctx, gen: u64, r
 
         let ctx_ui = ctx.clone();
         let id_ui = id.clone();
+        let weak_ui = weak.clone();
         let _ = slint::invoke_from_event_loop(move || {
             if ctx_ui.generation.load(Ordering::SeqCst) != gen {
                 return;
             }
-            let Some(ui) = weak.upgrade() else {
+            let Some(ui) = weak_ui.upgrade() else {
                 return;
             };
 
@@ -817,12 +806,6 @@ fn spawn_detail(id: String, weak: slint::Weak<MainWindow>, ctx: Ctx, gen: u64, r
                     .in_library(&id_ui),
             );
 
-            ui.set_related(ModelRc::from(Rc::new(VecModel::from(
-                related_cards
-                    .into_iter()
-                    .map(CardData::into_card)
-                    .collect::<Vec<_>>(),
-            ))));
             ui.set_page_urls(ModelRc::from(Rc::new(VecModel::from(
                 page_urls
                     .into_iter()
@@ -859,7 +842,46 @@ fn spawn_detail(id: String, weak: slint::Weak<MainWindow>, ctx: Ctx, gen: u64, r
                 end,
             );
         });
+
+        // The reader can warm pages while the recommendation strip is still
+        // being fetched.
         spawn_page_prefetch(prefetch_urls, ctx.generation.clone(), gen);
+
+        let related = source.related(&manga).await.unwrap_or_default();
+        if ctx.generation.load(Ordering::SeqCst) != gen {
+            return;
+        }
+        let related_covers =
+            futures::future::join_all(related.iter().take(RELATED_LIMIT).map(|item| async move {
+                match item.cover.as_deref() {
+                    Some(url) => load_cover_shared(url).await,
+                    None => None,
+                }
+            }))
+            .await;
+        let related_cards: Vec<CardData> = related
+            .iter()
+            .take(RELATED_LIMIT)
+            .zip(related_covers)
+            .map(|(manga, cover)| CardData::from_manga(manga).with_cover(cover))
+            .collect();
+
+        let ctx_rel = ctx.clone();
+        let _ = slint::invoke_from_event_loop(move || {
+            if ctx_rel.generation.load(Ordering::SeqCst) != gen {
+                return;
+            }
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
+            ui.set_related(ModelRc::from(Rc::new(VecModel::from(
+                related_cards
+                    .into_iter()
+                    .map(CardData::into_card)
+                    .collect::<Vec<_>>(),
+            ))));
+            ui.set_related_loading(false);
+        });
     });
 }
 
@@ -903,6 +925,7 @@ fn open_gallery(ui: &MainWindow, id: String, keep_reader: bool, ctx: &Ctx) {
     ui.set_has_progress(false);
     ui.set_update_status("".into());
     ui.set_related(ModelRc::from(Rc::new(VecModel::from(Vec::<Card>::new()))));
+    ui.set_related_loading(true);
     ui.set_page_label("".into());
     ui.set_detail(!keep_reader);
     ui.set_reader(keep_reader);

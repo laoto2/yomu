@@ -647,6 +647,29 @@ component RelatedCard inherits Rectangle {
     }
 }
 
+component RelatedSkeleton inherits Rectangle {
+    width: 92px;
+    height: 92px * 1.42 + 32px;
+    background: transparent;
+
+    VerticalLayout {
+        spacing: 6px;
+
+        Rectangle {
+            width: 100%;
+            height: 92px * 1.42;
+            border-radius: 8px;
+            background: #191924;
+        }
+        Rectangle {
+            width: 70%;
+            height: 9px;
+            border-radius: 3px;
+            background: #191924;
+        }
+    }
+}
+
 component Chip inherits Rectangle {
     in property <string> text;
 
@@ -909,6 +932,7 @@ export component MainWindow inherits Window {
     in-out property <[Card]> history;
     in-out property <[Card]> updates;
     in-out property <[Card]> related;
+    in-out property <bool> related-loading: false;
 
     in-out property <int> tab: 0;
     in-out property <string> update-status: "";
@@ -1526,6 +1550,7 @@ export component MainWindow inherits Window {
 
             ScrollView {
                 VerticalLayout {
+                    alignment: start;
                     spacing: 0;
 
                     // hero
@@ -1681,7 +1706,7 @@ export component MainWindow inherits Window {
                         }
                     }
 
-                    Flickable {
+                    if root.related.length > 0 : Flickable {
                         height: 166px;
 
                         HorizontalLayout {
@@ -1694,6 +1719,31 @@ export component MainWindow inherits Window {
                                 card-w: 92px;
                                 picked(id) => { root.picked(id); }
                             }
+                        }
+                    }
+
+                    if root.related.length == 0 && root.related-loading : Flickable {
+                        height: 166px;
+
+                        HorizontalLayout {
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 8px;
+
+                            for i in 4 : RelatedSkeleton { }
+                        }
+                    }
+
+                    if root.related.length == 0 && !root.related-loading : HorizontalLayout {
+                        height: 84px;
+                        padding-left: 16px;
+                        padding-right: 16px;
+
+                        Text {
+                            text: "Chưa có gợi ý.";
+                            color: #6f6f82;
+                            font-size: 11px;
+                            vertical-alignment: center;
                         }
                     }
 
