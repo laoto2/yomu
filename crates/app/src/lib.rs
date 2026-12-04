@@ -901,6 +901,7 @@ fn open_gallery(ui: &MainWindow, id: String, keep_reader: bool, ctx: &Ctx) {
     ui.set_selected_tags(empty_strings());
     ui.set_selected_description("".into());
     ui.set_has_progress(false);
+    ui.set_update_status("".into());
     ui.set_related(ModelRc::from(Rc::new(VecModel::from(Vec::<Card>::new()))));
     ui.set_page_label("".into());
     ui.set_detail(!keep_reader);
